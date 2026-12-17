@@ -1,0 +1,41 @@
+name: Verify Proofs and Witnesses
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify algebraic formulas, pinned 2D/3D certificates, and Lean↔cert identity (with -O)
+        run: python3 -O verify_boxes.py certs
+
+      - name: Self-test SAT frozen-core CNF generator
+        run: python3 -O scripts/sat_shell17.py --selftest
+
+      - name: Install elan (Lean 4)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build all Lean 4 proofs and kernel-enforced AxiomAudit (--wfail)
+        run: lake build BoxFree --wfail
+
+      - name: Static Lean hygiene audit (defense in depth)
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide|ofReduceBool|bv_decide|unsafe|implemented_by|axiom)\b|\+native' BoxFree.lean BoxFree/; then
+            echo "ERROR: forbidden token detected in Lean sources!"
+            exit 1
+          fi
+          echo "Static Lean hygiene audit PASSED."

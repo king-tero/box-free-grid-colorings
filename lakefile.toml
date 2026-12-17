@@ -1,0 +1,16 @@
+name = "box_free_grid_colorings"
+version = "1.0.0"
+keywords = ["math", "combinatorics", "ramsey-theory", "lean4"]
+defaultTargets = ["BoxFree"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "BoxFree"
