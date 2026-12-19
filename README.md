@@ -1,9 +1,11 @@
 # Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids
 
 [![Verify Proofs and Witnesses](https://github.com/king-tero/box-free-grid-colorings/actions/workflows/verify.yml/badge.svg)](https://github.com/king-tero/box-free-grid-colorings/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25372812.svg)](https://doi.org/10.5281/zenodo.25372812)
 
 Formally verified proofs, algebraic constructions, and computational witnesses refuting a conjecture and resolving or advancing five of the six open problems posed by Jeremy F. Alm and Alex Miller in *"Constructive and computational methods for extremal and near-extremal box colorings"* ([arXiv:2611.19635](https://arxiv.org/abs/2611.19635), Nov 2026).
 
+**Published Paper:** [AIRR.SCIENCE (`ARR-2026-10VRFVXSQF9TMA94`, v1)](https://airr.science/papers/ARR-2026-10VRFVXSQF9TMA94/) · **DOI:** [`10.5281/zenodo.25372812`](https://doi.org/10.5281/zenodo.25372812) · **ARK:** `ark:/77985/a1arr202610vrfvxsqf9tma94.v1`  
 **Author:** Bernardo Quintero (Independent Research, `bernardo.quintero@gmail.com`)
 
 ## Summary of Main Results
@@ -49,6 +51,21 @@ All nine modules (`Basic`, `Cube16`, `Asymptotics`, `ParityBound`, `HadamardRho`
 - `certs/rho2d/` — Verified 2D rectangle-count matrices (36 exact minimum-rectangle witnesses plus 4 improved upper-bound witnesses for $n = 16, 18, 20, 21$)
 - `verify_boxes.py` — Standalone stdlib-only independent verifier
 - `scripts/sat_shell17.py` — Zero-dependency DIMACS CNF generator for frozen-core extension SAT checks
+
+## Citation
+
+```bibtex
+@article{quintero2026boxfree,
+  author  = {Bernardo Quintero},
+  title   = {Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids},
+  journal = {AIRR.SCIENCE},
+  year    = {2026},
+  month   = dec,
+  note    = {AIRR ID: ARR-2026-10VRFVXSQF9TMA94 (v1); ARK: ark:/77985/a1arr202610vrfvxsqf9tma94.v1},
+  doi     = {10.5281/zenodo.25372812},
+  url     = {https://airr.science/papers/ARR-2026-10VRFVXSQF9TMA94/}
+}
+```
 
 ## AI Assistance Disclosure
 Antigravity / Gemini was used for mathematical exploration, algorithm implementation, proof drafting, Lean 4 formalization, and manuscript preparation. All new theorems and formal bounds are verified by the Lean 4 kernel (`lake build BoxFree --wfail` with kernel-enforced axiom auditing), and every finite algebraic and computational witness is additionally re-checked by `verify_boxes.py`.
