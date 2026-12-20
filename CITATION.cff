@@ -5,7 +5,6 @@ title: "Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of G
 authors:
   - family-names: "Quintero"
     given-names: "Bernardo"
-    email: "bernardo.quintero@gmail.com"
     affiliation: "Independent Researcher"
 repository-code: "https://github.com/king-tero/box-free-grid-colorings"
 url: "https://airr.science/papers/ARR-2026-10VRFVXSQF9TMA94/"
@@ -16,7 +15,6 @@ preferred-citation:
   authors:
     - family-names: "Quintero"
       given-names: "Bernardo"
-      email: "bernardo.quintero@gmail.com"
       affiliation: "Independent Researcher"
   title: "Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids"
   journal: "AIRR.SCIENCE"

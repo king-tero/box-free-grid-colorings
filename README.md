@@ -6,7 +6,7 @@
 Formally verified proofs, algebraic constructions, and computational witnesses refuting a conjecture and resolving or advancing five of the six open problems posed by Jeremy F. Alm and Alex Miller in *"Constructive and computational methods for extremal and near-extremal box colorings"* ([arXiv:2611.19635](https://arxiv.org/abs/2611.19635), Nov 2026).
 
 **Published Paper:** [AIRR.SCIENCE (`ARR-2026-10VRFVXSQF9TMA94`, v1)](https://airr.science/papers/ARR-2026-10VRFVXSQF9TMA94/) · **DOI:** [`10.5281/zenodo.25372812`](https://doi.org/10.5281/zenodo.25372812) · **ARK:** `ark:/77985/a1arr202610vrfvxsqf9tma94.v1`  
-**Author:** Bernardo Quintero (Independent Research, `bernardo.quintero@gmail.com`)
+**Author:** Bernardo Quintero (Independent Research)
 
 ## Summary of Main Results
 
