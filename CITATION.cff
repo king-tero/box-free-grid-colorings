@@ -6,8 +6,10 @@ authors:
   - family-names: "Quintero"
     given-names: "Bernardo"
     affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0001-4667-150X"
 repository-code: "https://github.com/king-tero/box-free-grid-colorings"
 url: "https://airr.science/papers/ARR-2026-10VRFVXSQF9TMA94/"
+doi: "10.5281/zenodo.25372812"
 license: "MIT"
 date-released: "2026-12-17"
 preferred-citation:
@@ -16,6 +18,7 @@ preferred-citation:
     - family-names: "Quintero"
       given-names: "Bernardo"
       affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0009-0001-4667-150X"
   title: "Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids"
   journal: "AIRR.SCIENCE"
   year: 2026
@@ -29,3 +32,6 @@ preferred-citation:
     - type: other
       value: "ark:/77985/a1arr202610vrfvxsqf9tma94.v1"
       description: "AIRR.SCIENCE ARK identifier"
+    - type: other
+      value: "certxiv:2612.00156"
+      description: "certXiv publication (https://certxiv.org/abs/certxiv:2612.00156)"
