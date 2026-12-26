@@ -603,4 +603,72 @@ theorem cube16_layer_rectCount (z : Fin 16) :
   revert z
   decide
 
+/-! ### Direct Kernel Verification of the Three Raw Diagonal Certificate Files
+(`certs/rho2d/rho_9x9.txt`, `rho_13x13.txt`, `rho_17x17.txt`)
+
+Whereas `HadamardRho.lean` proves `ρ(9,9)=80`, `ρ(13,13)=486`, and `ρ(17,17)=1664`
+algebraically via Paley conference graphs over `𝔽_q`, the three raw annealing
+certificate files in `certs/rho2d/` are distinct optimal witnesses. Verifying their
+exact row masks directly closes 40/40 bit-for-bit Lean-kernel coverage of `certs/rho2d/`. -/
+
+private def rhoRows_9_9 (i : Fin 9) : ℕ :=
+  match i.1 with
+  | 0 => 53
+  | 1 => 230
+  | 2 => 217
+  | 3 => 396
+  | 4 => 361
+  | 5 => 338
+  | 6 => 58
+  | 7 => 79
+  | _ => 387
+
+theorem rho_9_9_witness_rectCount :
+    rectCount (coloring2DOfRows (b := 9) rhoRows_9_9) = 80 := by
+  rw [rectCount_coloring2DOfRows]; decide
+
+private def rhoRows_13_13 (i : Fin 13) : ℕ :=
+  match i.1 with
+  | 0 => 6300
+  | 1 => 7722
+  | 2 => 3522
+  | 3 => 4462
+  | 4 => 2103
+  | 5 => 4807
+  | 6 => 6993
+  | 7 => 2793
+  | 8 => 954
+  | 9 => 1652
+  | 10 => 1115
+  | 11 => 5537
+  | _ => 3853
+
+theorem rho_13_13_witness_rectCount :
+    rectCount (coloring2DOfRows (b := 13) rhoRows_13_13) = 486 := by
+  rw [rectCount_coloring2DOfRows]; decide
+
+private def rhoRows_17_17 (i : Fin 17) : ℕ :=
+  match i.1 with
+  | 0 => 58492
+  | 1 => 80973
+  | 2 => 96033
+  | 3 => 85474
+  | 4 => 109094
+  | 5 => 13034
+  | 6 => 40844
+  | 7 => 10135
+  | 8 => 111056
+  | 9 => 56914
+  | 10 => 99515
+  | 11 => 86814
+  | 12 => 115397
+  | 13 => 37223
+  | 14 => 2937
+  | 15 => 59659
+  | _ => 22709
+
+theorem rho_17_17_witness_rectCount :
+    rectCount (coloring2DOfRows (b := 17) rhoRows_17_17) = 1664 := by
+  rw [rectCount_coloring2DOfRows]; decide
+
 end BoxFree

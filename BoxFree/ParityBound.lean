@@ -1,4 +1,8 @@
 import BoxFree.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
 
 /-!
 # Parity-Sharpened Lower Bounds on `ρ(a, b)` and `m(21) ≥ 1050`

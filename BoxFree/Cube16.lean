@@ -1,4 +1,6 @@
 import BoxFree.Basic
+import Mathlib.Data.ZMod.Defs
+import Mathlib.Tactic.Abel
 
 /-!
 # Box-Free Coloring of `[16]³` via `𝔽₈ × 𝔽₂` Reciprocal Trace (Refuting `m(11) = 8`)

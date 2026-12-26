@@ -449,13 +449,61 @@ def verify_lean_cert_consistency(repo_root: str, cert_root: str) -> None:
                 require(parsed[(x, y)] == expected_masks[x][y],
                         f"{def_name} vs {fname}: mismatch at ({x}, {y}): {parsed[(x, y)]} != {expected_masks[x][y]}")
 
-    # 2. Check all 37 row-mask 2D witnesses in ExactRhoTable.lean
-    # (All EXPECTED_2D except 9x9, 13x13, 17x17 which are proved algebraically in HadamardRho.lean)
-    algebraic_in_lean = {"rho_9x9.txt", "rho_13x13.txt", "rho_17x17.txt"}
+    # 1b. Check cert_7x7x42.txt bit-for-bit against the algebraic fano42Coloring formula
+    a7, b7, c7, _, layers7 = load_3d_file(os.path.join(cert_root, "grids3d", "cert_7x7x42.txt"))
+    require((a7, b7, c7) == (7, 7, 42), "cert_7x7x42.txt dimensions mismatch")
+    qr7 = {1, 2, 4}
+    muls7 = [1, 2, 4]
+    for z in range(42):
+        inv = z // 21
+        am = muls7[(z % 21) // 7]
+        bm = z % 7
+        for x in range(7):
+            for y in range(7):
+                expected = (1 if ((am * y + bm - x) % 7) in qr7 else 0) ^ inv
+                require(layers7[z][x][y] == expected,
+                        f"cert_7x7x42.txt vs fano42Coloring mismatch at ({x}, {y}, {z})")
+
+    # 1c. Check cert_16x16x18.txt and cert_17x17x17_m220.txt restrict identically to cube16 on [16]^3
+    def gf8_mul(u: int, v: int) -> int:
+        r = 0
+        for _ in range(3):
+            if v & 1:
+                r ^= u
+            hi = u & 4
+            u = (u << 1) & 7
+            if hi:
+                u ^= 3
+            v >>= 1
+        return r
+
+    inv8 = [0] * 8
+    for u in range(1, 8):
+        for v in range(1, 8):
+            if gf8_mul(u, v) == 1:
+                inv8[u] = v
+    cube16 = [
+        [
+            [
+                (gf8_mul(inv8[(x & 7) ^ (y & 7)], (x & 7) ^ (z & 7)) & 1)
+                ^ (x >> 3) ^ (y >> 3) ^ (z >> 3)
+                for z in range(16)
+            ]
+            for y in range(16)
+        ]
+        for x in range(16)
+    ]
+    for ext_fname in ("cert_16x16x18.txt", "cert_17x17x17_m220.txt"):
+        _, _, _, _, ext_layers = load_3d_file(os.path.join(cert_root, "grids3d", ext_fname))
+        for x in range(16):
+            for y in range(16):
+                for z in range(16):
+                    require(ext_layers[z][x][y] == cube16[x][y][z],
+                            f"{ext_fname} differs from cube16Coloring at ({x}, {y}, {z})")
+
+    # 2. Check all 40 row-mask 2D witnesses in ExactRhoTable.lean (zero exclusions)
     checked_2d = 0
     for fname, (exp_a, exp_b, _, _) in sorted(EXPECTED_2D.items()):
-        if fname in algebraic_in_lean:
-            continue
         def_name = f"rhoRows_{exp_a}_{exp_b}"
         cert_path = os.path.join(cert_root, "rho2d", fname)
         a, b, _, M = load_2d_file(cert_path)
@@ -475,7 +523,8 @@ def verify_lean_cert_consistency(repo_root: str, cert_root: str) -> None:
                     f"{def_name} vs {fname}: row {x_idx} mismatch: {val_tok} != {expected_rows[x_idx]}")
         checked_2d += 1
 
-    print(f"[OK] Lean <-> certs bit-identity verified: {len(lean_3d_map)}/8 3D masks and {checked_2d}/37 2D row-masks identical")
+    print(f"[OK] Lean <-> certs bit-identity verified: {len(lean_3d_map) + 1}/9 3D grids (8 masks + fano42), "
+          f"2/2 [16]^3 frozen-core restrictions, and {checked_2d}/40 2D row-masks identical")
 
 
 def main() -> None:

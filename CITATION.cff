@@ -1,17 +1,18 @@
 cff-version: 1.2.0
-message: "If you use this research, Lean 4 formalization, or verification suite, please cite the published paper below."
+message: "If you use this research, Lean 4 formalization, or verification suite, please cite the paper below."
 type: software
 title: "Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids"
+version: "2.0.0"
 authors:
   - family-names: "Quintero"
     given-names: "Bernardo"
     affiliation: "Independent Researcher"
     orcid: "https://orcid.org/0009-0001-4667-150X"
 repository-code: "https://github.com/king-tero/box-free-grid-colorings"
-url: "https://airr.science/papers/ARR-2026-10VRFVXSQF9TMA94/"
+url: "https://certxiv.org/abs/certxiv:2612.00156"
 doi: "10.5281/zenodo.25372812"
 license: "MIT"
-date-released: "2026-12-17"
+date-released: "2026-12-26"
 preferred-citation:
   type: article
   authors:
@@ -20,18 +21,17 @@ preferred-citation:
       affiliation: "Independent Researcher"
       orcid: "https://orcid.org/0009-0001-4667-150X"
   title: "Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids"
-  journal: "AIRR.SCIENCE"
   year: 2026
   month: 12
   doi: "10.5281/zenodo.25372812"
-  url: "https://airr.science/papers/ARR-2026-10VRFVXSQF9TMA94/"
+  url: "https://certxiv.org/abs/certxiv:2612.00156"
   identifiers:
     - type: doi
       value: "10.5281/zenodo.25372812"
-      description: "DataCite / Zenodo DOI for v1"
-    - type: other
-      value: "ark:/77985/a1arr202610vrfvxsqf9tma94.v1"
-      description: "AIRR.SCIENCE ARK identifier"
+      description: "DataCite / Zenodo DOI (v1; concept DOI 10.5281/zenodo.25372811)"
     - type: other
       value: "certxiv:2612.00156"
       description: "certXiv publication (https://certxiv.org/abs/certxiv:2612.00156)"
+    - type: other
+      value: "hexagon:2612.08334"
+      description: "Hexagon preprint (https://hexagonmath.org/2612.08334)"

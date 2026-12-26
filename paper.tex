@@ -1,5 +1,8 @@
 \documentclass[11pt,a4paper]{article}
 
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -9,8 +12,13 @@
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\usepackage{array}
+\setlength{\emergencystretch}{3em}
 
 \hypersetup{
+  pdftitle={Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids},
+  pdfauthor={Bernardo Quintero},
+  pdfsubject={Combinatorics, extremal grid colorings, formal verification},
   colorlinks=true,
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
@@ -32,61 +40,71 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Tr}{\operatorname{Tr}}
 \newcommand{\srg}{\operatorname{srg}}
+\newcommand{\printdoi}[1]{\href{https://doi.org/#1}{doi:\,\nolinkurl{#1}}}
 
 \title{\textbf{Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids}}
-\author{Bernardo Quintero\thanks{Independent Research. Email: \texttt{bernardo.quintero@gmail.com}.}}
-\date{December 2026}
+\author{Bernardo Quintero\thanks{Independent Research. ORCID: \href{https://orcid.org/0009-0001-4667-150X}{0009-0001-4667-150X}.}}
+\date{December 2026 (Version 2)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We refute a conjecture and resolve or advance five of the six open problems of Alm and Miller (arXiv:2611.19635, 2026) on box-free 2-colorings of $[a]\times[b]\times[c]$, the 2D parameter $\rho(a,b)$, and the cube parameter $m(n)$.
-First, we refute $m(11)=8$ via the closed-form coloring
-$f((x,s_x),(y,s_y),(z,s_z)) = \allowbreak \Tr_{\F_8/\F_2}((x+y)^{-1}(x+z)) + s_x + s_y + s_z$ on $(\F_8\times\F_2)^3 \cong [16]^3$,
-proving algebraically that $m(11)=\cdots=m(16)=0$ ($16 \le n^* \le 20$); we also give a box-free extension to $[16]\times[16]\times[18]$ and show $m(17)\le 220$.
-Second, we resolve Problem~2 by proving $\lim_{n\to\infty} m(n)/\binom{n}{2}^3 = 1/128$ (so $m(n)=(\frac{1}{1024}-o(1))n^6$) and $\lim_{n\to\infty}\rho(n,n)/\binom{n}{2}^2 = 1/8$.
-Third, for Problem~4, we prove $\rho(4m+1,4m+1)\ge 2m^2(m-1)(4m+1)+2m^2$ for all $m\ge 1$---yielding $m(21)\ge 1050$ ($50\times$ Alm--Miller Corollary~7.7) and $N(9,9)\le 32$---and two infinite exact prime-power families: $\rho(q,q)=\binom{q}{2}(m-1)^2$ for $q=4m-1$ (Paley--Hadamard designs) and $\rho(q,q)=\frac{(q-1)^3(q-4)}{32}$ for $q=4m+1$ (Paley conference graphs with any $2m$ diagonal entries set to~$1$).
-We compute all 34 new entries completing the exact $12\times 12$ table of $\rho(a,b)$, improve all 18 improvable entries of Alm--Miller Table~1 and all five entries of their Table~4, establish exact $N(7,7)=42$ (via Fano/$F_{21}$), $N(3,8)=84$, and $N(4,8)=84$, obtain new lower bounds on their Table~3, and prove structural and automorphism obstructions for $5\times 7$.
-All new theorems, infinite families, limits, and concrete witnesses are verified in Lean~4 with Mathlib (zero \texttt{sorry}, zero \texttt{native\_decide}, kernel-enforced axiom audit); only the SAT checks of Remark~2.2 lie outside Lean.
+We establish new algebraic, extremal, and asymptotic results on box-free $2$-colorings of three-dimensional grids $[a]\times[b]\times[c]$, the minimum monochromatic rectangle count $\rho(a,b)$ in two dimensions, and the minimum monochromatic box count $m(n)$ in the cube $[n]^3$, addressing several open problems of Alm and Miller (\texttt{arXiv:2611.19635}).
+First, using the closed-form coloring
+$f((x,s_x),(y,s_y),(z,s_z)) = \operatorname{Tr}_{\mathbb{F}_8/\mathbb{F}_2}((x+y)^{-1}(x+z)) + s_x + s_y + s_z$
+on $(\mathbb{F}_8\times\mathbb{F}_2)^3 \cong [16]^3$ (with the convention $0^{-1}:=0$), we prove algebraically that $m(n)=0$ for every $n \le 16$, narrowing the largest box-free cube to $16 \le n^* \le 20$ and substantially strengthening the earlier refutation of $m(11)=8$ by Genkin. We also exhibit a box-free extension of this core to $[16]\times[16]\times[18]$ (so $[a]\times[b]\times[18]$ admits a box-free $2$-coloring for all $a,b \le 16$) and a coloring of $[17]^3$ extending the same core that establishes $m(17) \le 220$.
+Second, we determine the exact limiting densities $\lim_{n\to\infty} m(n)/\binom{n}{2}^3 = 1/128$ and $\lim_{n\to\infty}\rho(n,n)/\binom{n}{2}^2 = 1/8$.
+Third, we prove a parity-sharpened lower bound $\rho(4m+1,4m+1)\ge 2m^2(m-1)(4m+1)+2m^2$ for all $m\ge 1$---yielding $m(21)\ge 1050$, $N(9,9)\le 32$, and $N(7,9)\le 36$---together with two infinite exact prime-power families for $\rho(q,q)$ ($q\equiv 3$ and $q\equiv 1\pmod 4$).
+We complete the exact $12\times 12$ table of $\rho(a,b)$ (all $34$ new pairs), improve all five entries of Alm and Miller's Table~4, and record independent Lean-verified proofs and structural obstructions for $N(a,b)$ in relation to prior results of Genkin, Lyons, and FlareZ123.
+Every theorem, infinite family, asymptotic limit, and concrete $2\mathrm{D}$/$3\mathrm{D}$ witness file ($40/40$ in $2\mathrm{D}$ and $9/9$ in $3\mathrm{D}$) is formally verified in Lean~4 with Mathlib (zero \texttt{sorry}, zero \texttt{native\_decide}, exhaustive kernel axiom audit); only three reported frozen-core SAT non-extendability observations lie outside Lean.
 \end{abstract}
 
-\section{Introduction}
-Let $[n] = \{1,2,\dots,n\}$. A \emph{2-coloring} of a 2D grid $[a]\times[b]$ or a 3D grid $[a]\times[b]\times[c]$ is a map to $\{0,1\}$ (or $\{\text{blue},\text{red}\}$). An axis-parallel \emph{rectangle} is a product $\{x_1,x_2\}\times\{y_1,y_2\}$ with $x_1<x_2$ and $y_1<y_2$, and an axis-parallel \emph{box} is a product $\{x_1,x_2\}\times\{y_1,y_2\}\times\{z_1,z_2\}$ with $x_1<x_2$, $y_1<y_2$, $z_1<z_2$. Following Fenner, Gasarch, Glover, and Purewal~\cite{FGGP2010}, Cooper, Fenner, and Purewal~\cite{CFP2011}, and Alm and Miller~\cite{AM2026}, we study three extremal parameters:
+\section{Introduction}\label{sec:intro}
+
+Which grids $[a]\times[b]\times[c]$ admit a $2$-coloring without any monochromatic axis-parallel box, and how many monochromatic boxes must appear once the grid grows beyond that threshold?
+Following Fenner, Gasarch, Glover, and Purewal~\cite{FGGP2010}, Cooper, Fenner, and Purewal~\cite{CFP2011}, and Alm and Miller~\cite{AM2026}, we study these extremal questions in two and three dimensions.
+
+Throughout this paper, $[n] := \{1,2,\dots,n\}$ for a positive integer $n$. A \emph{$2$-coloring} of a $2\mathrm{D}$ grid $[a]\times[b]$ or a $3\mathrm{D}$ grid $[a]\times[b]\times[c]$ is a map into $\{0,1\}$. An axis-parallel \emph{rectangle} is a product $\{x_1,x_2\}\times\{y_1,y_2\}$ with $x_1<x_2$ and $y_1<y_2$, and an axis-parallel \emph{box} is a product $\{x_1,x_2\}\times\{y_1,y_2\}\times\{z_1,z_2\}$ with $x_1<x_2$, $y_1<y_2$, and $z_1<z_2$. A coloring is \emph{box-free} if no box is monochromatic. We study three extremal parameters:
 \begin{itemize}[nosep]
-  \item $\rho(a,b)$: the minimum number of monochromatic rectangles (counting both colors) in any 2-coloring of $[a]\times[b]$ (OEIS \texttt{A399621}, diagonal \texttt{A399620}~\cite{OEIS});
-  \item $N(a,b) = \max\{c : [a]\times[b]\times[c] \text{ admits a box-free 2-coloring}\}$;
-  \item $m(n)$: the minimum number of monochromatic boxes in any 2-coloring of the cube $[n]^3$.
+  \item $\rho(a,b) \in \N$: the minimum number of monochromatic rectangles (counting both colors) in any $2$-coloring of $[a]\times[b]$ (referenced in~\cite{AM2026} alongside OEIS~\cite{OEIS} entries \texttt{A399621} and diagonal \texttt{A399620});
+  \item $N(a,b) := \sup\{c \in \N : [a]\times[b]\times[c] \text{ admits a box-free } 2\text{-coloring}\} \in \N \cup \{\infty\}$;
+  \item $m(n) \in \N$: the minimum number of monochromatic boxes in any $2$-coloring of the cube $[n]^3$.
 \end{itemize}
-Because each monochromatic rectangle in a box-free coloring of $[a]\times[b]\times[c]$ occupies a distinct colored rectangle slot among the $2\binom{a}{2}\binom{b}{2}$ available slots, Alm and Miller~\cite[Lemmas~4.1 and~7.6]{AM2026} established the fundamental layer-counting bounds (the first whenever $\rho(a,b) > 0$)
+Whenever $\rho(a,b) = 0$, repeating a rectangle-free $a\times b$ layer produces a box-free $2$-coloring of $[a]\times[b]\times[c]$ for every $c \in \N$, so $N(a,b) = \infty$. Conversely, when $\rho(a,b) > 0$, each monochromatic rectangle in a box-free coloring of $[a]\times[b]\times[c]$ must occupy a distinct colored rectangle slot among the $2\binom{a}{2}\binom{b}{2}$ available slots. This yields the fundamental layer-counting bounds of Alm and Miller~\cite[Lemmas~4.1 and~7.6]{AM2026}:
 \begin{equation}\label{eq:layer}
-  N(a,b) \le L(a,b) := \left\lfloor \frac{2\binom{a}{2}\binom{b}{2}}{\rho(a,b)} \right\rfloor, \qquad
+  N(a,b) \le L(a,b) := \left\lfloor \frac{2\binom{a}{2}\binom{b}{2}}{\rho(a,b)} \right\rfloor \quad (\text{for } \rho(a,b) > 0), \qquad
   m(n) \ge n\,\rho(n,n) - 2\binom{n}{2}^2.
 \end{equation}
 
-In~\cite{AM2026}, Alm and Miller computed exact values of $\rho(a,b)$ for $3\le a\le b\le 8$ (\cite[Table~2]{AM2026}), determined $N(a,b)$ for five pairs $(3,7)$, $(4,7)$, $(5,5)$, $(5,6)$, and $(6,6)$ (\cite[Table~3]{AM2026}), showed $50 \le N(5,7) \le 52$, found box-free colorings of $[n]^3$ for $n\le 10$ and an $8$-box coloring of $[11]^3$ (conjecturing $m(11)=8$ in~\cite[\S 7.3 and Problem~1]{AM2026}), and proved $m(21)\ge 21$ (\cite[Corollary~7.7]{AM2026}), leaving $10 \le n^* \le 20$ for the largest box-free cube $n^*$. They concluded with six open problems (Problems~1--6).
+In~\cite{AM2026}, Alm and Miller computed exact values of $\rho(a,b)$ for $3\le a\le b\le 8$ (\cite[Table~2]{AM2026}), compared the layer bound against the earlier upper bounds of Cooper, Fenner, and Purewal~\cite{CFP2011} (reproduced in~\cite[Table~1]{AM2026}), determined $N(a,b)$ for five pairs $(3,7)$, $(4,7)$, $(5,5)$, $(5,6)$, and $(6,6)$ (\cite[Table~3]{AM2026}), showed $50 \le N(5,7) \le 52$, found box-free colorings of $[n]^3$ for $n\le 10$ and an $8$-box coloring of $[11]^3$ (conjecturing $m(11)=8$), and proved $m(21)\ge 21$ (\cite[Corollary~7.7]{AM2026}), leaving $10 \le n^* \le 20$ for the largest box-free cube side length $n^*$. They also recorded heuristic upper bounds on $\rho(n,n)$ for $17 \le n \le 21$ (\cite[Table~4]{AM2026}) and concluded with six open problems (Problems~1--6): determining $n^*$ and $m(11)$ (Problem~1), determining the asymptotic behavior of $m(n)$ (Problem~2), determining $N(a,b)$ and the smallest failure of the layer bound (Problem~3), characterizing sharpness of convexity for $\rho(a,b)$ and its diagonal asymptotics (Problem~4), proving non-existence of box-free colorings of $[11]^3$ (Problem~5), and computing further values of $\rho(a,b)$ to sharpen~\cite[Table~1]{AM2026} (Problem~6).
 
-\subsection*{Summary of Main Results}
-We refute the conjecture $m(11)=8$ and resolve or advance five of the six open problems of~\cite{AM2026}, with every new theorem and concrete witness (except the SAT non-extendability checks of Remark~\ref{rem:cube16}) formally verified in Lean~4 + Mathlib~v4.34.1~\cite{deMoura2021} (Section~\ref{sec:lean}):
+\subsection*{Related Concurrent Work and Priority Attribution}
+Between the appearance of~\cite{AM2026} and the first version of the present paper (17 December 2026), several authors posted important preprints and verified repositories on these problems, which we missed in Version~1 and gratefully credit here:
+\begin{itemize}[nosep]
+  \item \textbf{Genkin (v1, 20 November 2026~\cite{Genkin2026v1}):} gave an explicit box-free coloring of $[11]^3$ via cyclotomic classes in $\F_{121}^*$, disproving $m(11)=8$; proved $N(7,7)=42$ by the Fano/$F_{21}$ packing construction; proved $N(3,b)=N(4,b)=L(3,b)$ for $8\le b\le 12$ (in particular $N(3,8)=N(4,8)=84$); proved $N(5,7)\ge 51$, $N(6,7)\ge 50$, $N(5,8)\ge 42$, $N(6,8)\ge 42$, $N(7,8)\ge 28$, and $N(8,8)\ge 21$; and recorded in~\cite[Table~2]{Genkin2026v1} the plain-convexity upper bounds on $N(a,b)$ for $7\le a\le b\le 12$, matching $16$ of the $18$ improved entries in our Table~\ref{tab:t1imp} (all except $(7,9)$ and $(9,9)$, where plain convexity is not sharp).
+  \item \textbf{Genkin (v2, 23 November 2026~\cite{Genkin2026v2}):} constructed an explicit box-free coloring of $[5]\times[7]\times[52]$ using an exact-cover search under an order-$3$ coupled symmetry, proving $N(5,7)=52$ and refuting the conjecture $N(5,7)=50$.
+  \item \textbf{Lyons~\cite{Lyons2026} and FlareZ123~\cite{FlareZ123}, reported and verified in Genkin (v3, 7 December 2026~\cite{Genkin2026v3}):} Lyons proved $N(6,7)=52$ and $N(5,8)\ge 45$ with Lean~4 formalizations; FlareZ123 then established $N(5,8)=N(6,8)=46$, $N(7,8)\ge 30$, $N(8,8)\ge 30$, exact values of $N(3,b)=N(4,b)$ for $13\le b\le 18$, and failure of the layer bound at $(5,9)$ ($N(5,9)\le 44 < 45$) and (together with~\cite{incrediblecrab2026} and~\cite[Proposition~6.4]{Genkin2026v3}) at $(3,17)$ and $(3,18)$.
+\end{itemize}
+All overlapping constructions in Section~\ref{sec:table3} and Table~\ref{tab:t1imp} were obtained independently in our Lean~4 development, and we explicitly distinguish prior results from our new contributions below.
+
+\subsection*{Overview and Roadmap}
+Our strictly new contributions, together with our independent Lean-verified constructions, are organized as follows:
 \begin{enumerate}[nosep]
-  \item \textbf{Problem~1 (Refutation of $m(11)=8$ and Box-Free $[16]^3$, Section~\ref{sec:cube16}):}
-  An explicit $\F_8\times\F_2$ reciprocal-trace coloring proves $m(n)=0$ for all $n\le 16$ (in particular $m(11)=\cdots=m(16)=0$), narrowing the cube frontier to $16 \le n^* \le 20$ (Theorem~\ref{thm:cube16}) and answering negatively the motivating goal of Problem~5 of~\cite{AM2026} (to prove $[11]^3$ is not box-free). We also give an elementary Paley $(11,5,2)$ biplane proof for $[11]^3$ (Proposition~\ref{prop:paley11}), check via SAT (not formalized in Lean) that the $\F_8\times\F_2$ coloring admits no single-shell extension to $[17]^3$, exhibit a Lean-verified box-free extension to $[16]\times[16]\times[18]$, and verify $m(17)\le 220$ in Lean~4 (Remark~\ref{rem:cube16}).
-  \item \textbf{Problem~2 (Asymptotics of $m(n)$ and $\rho(n,n)$, Section~\ref{sec:asymp}):}
-  We prove that $m(n)/\binom{n}{2}^3 \to 1/128$ as $n\to\infty$ (Theorem~\ref{thm:lim3d}), so $m(n) = (\frac{1}{1024}-o(1))n^6$, together with the 2D limit $\rho(n,n)/\binom{n}{2}^2 \to 1/8$ (Theorem~\ref{thm:lim2d}).
-  \item \textbf{Problem~4 (Parity-Sharpened Lower Bound and Two Infinite Exact Families for $\rho(n,n)$, Section~\ref{sec:rho}):}
-  We prove $\rho(4m+1,4m+1) \ge 2m^2(m-1)(4m+1)+2m^2$ for every $m\ge 1$ (Theorem~\ref{thm:parity}), strictly exceeding plain convexity by $+2m^2$ and yielding $m(21)\ge 1050$ ($50\times$ \cite[Corollary~7.7]{AM2026}; Corollary~\ref{cor:m21}). We prove exact closed forms for all diagonal pairs $(q,q)$ with $q$ an odd prime power: $\rho(q,q)=\binom{q}{2}(m-1)^2$ when $q=4m-1$ (Theorem~\ref{thm:hadamard}), and $\rho(q,q)=2m^2(m-1)(4m+1)+2m^2=\frac{(q-1)^3(q-4)}{32}$ when $q=4m+1$ (Theorem~\ref{thm:conference}), showing that convexity is sharp for all $q\equiv 3\pmod 4$ and fails for all $n\equiv 1\pmod 4$, where the parity bound is sharp for all prime powers $q\equiv 1\pmod 4$.
-  \item \textbf{Problem~6 (Complete $12\times 12$ Exact Table of $\rho(a,b)$ and Improvements to \cite[Tables~1 and~4]{AM2026}, Section~\ref{sec:tables}):}
-  We determine $\rho(a,b)$ exactly for all 34 new pairs completing $3\le a\le b\le 12$ (plus exact diagonal values up to $\rho(31,31)=22785$), strictly improve all 18 improvable entries of \cite[Table~1]{AM2026} (derived from~\cite{CFP2011}) for $7\le a\le b\le 12$ ($b\ge 9$)---notably $N(9,9)\le 32$ (from $36$) and $N(7,9)\le 36$ (from $39$) via parity sharpening---and improve every entry of \cite[Table~4]{AM2026}.
-  \item \textbf{Problem~3 (Exact Values, Lower Bounds, and $5\times 7$ Obstructions for $N(a,b)$, Section~\ref{sec:table3}):}
-  We prove $N(7,7)=42$ via an explicit Fano/$F_{21}$ algebraic construction (Theorem~\ref{thm:n77}), establish exact $N(3,8)=84$ and $N(4,8)=84$, prove new verified lower bounds $N(6,7)\ge 48$, $N(6,8)\ge 43$, $N(5,8)\ge 43$, $N(7,8)\ge 26$, $N(8,8)\ge 21$, and $N(a,b)\ge 18$ for $a,b\le 16$ (Theorem~\ref{thm:table3}), and prove structural classification and axis-preserving automorphism obstructions for the open $5\times 7$ case (Theorem~\ref{thm:5x7}).
+  \item \textbf{Section~\ref{sec:cube16} (Box-free $[16]^3$ and cube extensions):} We prove algebraically that the $\F_8\times\F_2$ reciprocal-trace coloring on $[16]^3$ is box-free, establishing $m(n)=0$ for all $n \le 16$ and narrowing the cube frontier to $16 \le n^* \le 20$ (Theorem~\ref{thm:cube16}). We also give an elementary Paley $(11,5,2)$ biplane algebraic proof for $[11]^3$ (Proposition~\ref{prop:paley11}), verify in Lean~4 a box-free extension of our $[16]^3$ core to $[16]\times[16]\times[18]$ (giving $N(a,b)\ge 18$ for all $a,b\le 16$) and a core-extending coloring of $[17]^3$ with $220$ boxes ($m(17)\le 220$), and record three external frozen-core SAT observations (Remark~\ref{rem:cube16}).
+  \item \textbf{Section~\ref{sec:asymp} (Exact asymptotics of $m(n)$ and $\rho(n,n)$):} We resolve Problem~2 and the diagonal asymptotic part of Problem~4 of~\cite{AM2026} by proving $m(n)/\binom{n}{2}^3 \to 1/128$ (Theorem~\ref{thm:lim3d}) and $\rho(n,n)/\binom{n}{2}^2 \to 1/8$ (Theorem~\ref{thm:lim2d}).
+  \item \textbf{Section~\ref{sec:rho} (Parity-sharpened lower bound and two infinite exact families):} We prove a general parity-sharpened bound giving $\rho(4m+1,4m+1)\ge 2m^2(m-1)(4m+1)+2m^2$ for every $m\ge 1$ (Theorem~\ref{thm:parity}), which improves plain convexity by $+2m^2$ and yields $m(21)\ge 1050$ ($50\times$~\cite[Corollary~7.7]{AM2026}), $N(9,9)\le 32$, and $N(7,9)\le 36$ (Corollary~\ref{cor:m21}). We then establish exact closed forms for $\rho(q,q)$ across all odd prime powers $q=4m-1$ (Theorem~\ref{thm:hadamard}, convexity sharp) and $q=4m+1$ (Theorem~\ref{thm:conference}, parity bound sharp, valid for any conference graph and any diagonal weight $2m$ or $2m+1$).
+  \item \textbf{Section~\ref{sec:tables} (Complete exact $12\times 12$ table of $\rho(a,b)$ and Table~4 bounds):} We determine $\rho(a,b)$ exactly for all $34$ new pairs completing $3\le a\le b\le 12$ (Table~\ref{tab:rho12}), exhaust all $18$ improvements to~\cite[Table~1]{AM2026} attainable via the layer bound~\eqref{eq:layer} (Table~\ref{tab:t1imp}, strictly improving Genkin~v1~\cite[Table~2]{Genkin2026v1} on $(7,9)$ and $(9,9)$), and improve all five entries of~\cite[Table~4]{AM2026} (Table~\ref{tab:t4}).
+  \item \textbf{Section~\ref{sec:table3} (Independent Lean-verified constructions for $N(a,b)$ and $5\times 7$ obstructions):} We present our independent Lean-verified proofs of $N(7,7)=42$ (Theorem~\ref{thm:n77}, prior: Genkin~v1~\cite{Genkin2026v1}), $N(3,8)=N(4,8)=84$, and lower bounds on Table~\ref{tab:t3} alongside the stronger values of Genkin~v1--v3, Lyons, and FlareZ123, and prove structural and axis-preserving automorphism obstructions for $5\times 7$ (Theorem~\ref{thm:5x7}), explaining how Genkin~v2's construction of $[5]\times[7]\times[52]$ sidesteps them.
+  \item \textbf{Section~\ref{sec:lean} (Formal verification and correspondence):} We document the complete Lean~4.34.1 + Mathlib formalization, including an explicit correspondence table mapping every theorem and certificate file to its kernel-verified declaration.
 \end{enumerate}
 
-\section{Box-Free 2-Coloring of \texorpdfstring{$[16]^3$}{[16]\textasciicircum 3} and Refutation of \texorpdfstring{$m(11)=8$}{m(11)=8}}\label{sec:cube16}
+\section{Box-Free 2-Coloring of \texorpdfstring{$[16]^3$}{[16]\textasciicircum 3} and Cube Extensions}\label{sec:cube16}
 
-Let $\F_8 \cong \F_2[t]/(t^3+t+1)$ be the finite field of order $8$, with the convention $0^{-1}:=0$, and let $\Tr_{\F_8/\F_2}(u) = u + u^2 + u^4 \in \F_2$ be the absolute trace. All additions inside $\F_8$ and $\F_2$ are field additions (characteristic~$2$).
+To push the box-free cube frontier well past the $[11]^3$ refutation of Genkin~\cite[Theorem~4.1]{Genkin2026v1}, we lift a reciprocal-trace coloring over $\F_8$ by a single parity bit along each axis. Let $\F_8 \cong \F_2[t]/(t^3+t+1)$ be the finite field of order $8$, with the convention $0^{-1}:=0$, and let $\Tr_{\F_8/\F_2}(u) = u + u^2 + u^4 \in \F_2$ be the absolute trace. All additions inside $\F_8$ and $\F_2$ are field additions (characteristic~$2$).
 
 \begin{theorem}\label{thm:cube16}
-Identify $[16]$ with $\F_8 \times \F_2$ and define $f : (\F_8\times\F_2)^3 \to \F_2$ by
+Identify $[16]$ with $\F_8 \times \F_2$ and define $f : (\F_8\times\F_2)^3 \to \F_2$ (with $0^{-1}:=0$) by
 \begin{equation}\label{eq:cube16}
   f\bigl((x,s_x),\,(y,s_y),\,(z,s_z)\bigr)
   \;=\; \Tr_{\F_8/\F_2}\!\bigl((x+y)^{-1}(x+z)\bigr) + s_x + s_y + s_z \in \F_2.
@@ -95,25 +113,25 @@ Then $f$ contains no monochromatic axis-parallel box. Consequently,
 \[
   m(11) = m(12) = m(13) = m(14) = m(15) = m(16) = 0,
 \]
-refuting the conjecture $m(11)=8$ of~\cite[\S 7.3 and Problem~1]{AM2026}, narrowing the largest box-free cube to $16 \le n^* \le 20$, and answering negatively the motivating goal of~\cite[Problem~5]{AM2026} (to prove that $[11]^3$ is not box-free).
+narrowing the largest box-free cube side length to $16 \le n^* \le 20$ and answering negatively the motivating goal of~\cite[Problem~5]{AM2026} (to prove that $[11]^3$ is not box-free).
 \end{theorem}
 
 \begin{proof}
-Suppose for contradiction that a monochromatic box is formed by two distinct coordinates $(x_1,s_{x_1}),(x_2,s_{x_2})$ along the first axis, $(y_1,s_{y_1}),(y_2,s_{y_2})$ along the second, and $(z_1,s_{z_1}),(z_2,s_{z_2})$ along the third. Put $d_x := x_1+x_2$, $d_y := y_1+y_2$, and $d_z := z_1+z_2$ in $\F_8$.
+Suppose for contradiction that a monochromatic box is formed by two distinct coordinates $(x_1,s_{x_1}),(x_2,s_{x_2})$ along the first axis, $(y_1,s_{y_1}),(y_2,s_{y_2})$ along the second, and $(z_1,s_{z_1}),(z_2,s_{z_2})$ along the third. Put $d_x := x_1+x_2$, $d_y := y_1+y_2$, and $d_z := z_1+z_2$ in $\F_8$. The proof separates the degenerate case where some $\F_8$-coordinate repeats from the two geometric regimes $d_x \ne d_y$ and $d_x = d_y$.
 
 \emph{Step 1 ($d_x, d_y, d_z \ne 0$).}
-If $d_x = 0$, then $x_1 = x_2$ while $(x_1,s_{x_1})\ne(x_2,s_{x_2})$, forcing $s_{x_1}+s_{x_2}=1$. Comparing $(x_1,s_{x_1},y_1,s_{y_1},z_1,s_{z_1})$ and $(x_2,s_{x_2},y_1,s_{y_1},z_1,s_{z_1})$ shows $f$ changes by $1$, a contradiction. By identical reasoning on the $y$- and $z$-edges, $d_x, d_y, d_z \in \F_8^\times$.
+If $d_x = 0$, then $x_1 = x_2$ while $(x_1,s_{x_1})\ne(x_2,s_{x_2})$, forcing $s_{x_1}+s_{x_2}=1$. Comparing $f$ at $(x_1,s_{x_1},y_1,s_{y_1},z_1,s_{z_1})$ and $(x_2,s_{x_2},y_1,s_{y_1},z_1,s_{z_1})$ shows that $f$ changes by $1$, a contradiction. By identical reasoning on the $y$- and $z$-edges, $d_x, d_y, d_z \in \F_8^\times$.
 
 \emph{Step 2 (Case $d_x \ne d_y$).}
-For each $(i,j)\in\{1,2\}^2$, adding the values of $f$ at $z_1$ and $z_2$ cancels $s_{x_i}, s_{y_j}, x_i$ and yields
+For each $(i,j)\in\{1,2\}^2$, adding the values of $f$ at $z_1$ and $z_2$ cancels $s_{x_i}$, $s_{y_j}$, and $x_i$, leaving
 \[
   \Tr_{\F_8/\F_2}\!\bigl((x_i+y_j)^{-1} d_z\bigr) = s_{z_1} + s_{z_2} =: \varepsilon \in \F_2.
 \]
-Setting $w_{i,j} := d_z^{-1}(x_i+y_j)$, $a := d_z^{-1} d_x$, and $b := d_z^{-1} d_y$, we have $a,b \in \F_8^\times$ with $a\ne b$, and the four distinct elements $\{w_{1,1},\, w_{1,1}+a,\, w_{1,1}+b,\, w_{1,1}+a+b\}$ form an affine $2$-plane in $\F_8$ (whose sum is $0$) lying entirely inside the $4$-element level set $S_\varepsilon := \{w\in\F_8 : \Tr_{\F_8/\F_2}(w^{-1}) = \varepsilon\}$.
-However, in $\F_8 = \F_2[t]/(t^3+t+1)$ we have $\Tr_{\F_8/\F_2}(c_0 + c_1 t + c_2 t^2) = c_0$, so the four elements of $S_1$ are $\{1,\, t,\, t^2,\, t^2+t\}$ (whose sum is $1 \ne 0$) and the four elements of $S_0$ are $\{0,\, t+1,\, t^2+1,\, t^2+t+1\}$ (whose sum is also $1 \ne 0$). Hence neither $S_0$ nor $S_1$ can be an affine $2$-plane, a contradiction.
+Setting $w_{i,j} := d_z^{-1}(x_i+y_j)$, $a := d_z^{-1} d_x$, and $b := d_z^{-1} d_y$, we have $a,b \in \F_8^\times$ with $a\ne b$, and the four distinct elements $\{w_{1,1},\, w_{1,1}+a,\, w_{1,1}+b,\, w_{1,1}+a+b\}$ form an affine $2$-plane in $\F_8$ (whose sum is $0$) lying inside the $4$-element fiber $S_\varepsilon := \{w\in\F_8 : \Tr_{\F_8/\F_2}(w^{-1}) = \varepsilon\}$.
+However, in $\F_8 = \F_2[t]/(t^3+t+1)$ we have $\Tr_{\F_8/\F_2}(c_0 + c_1 t + c_2 t^2) = c_0$, so $S_1 = \{1,\, t,\, t^2,\, t^2+t\}$ (whose sum is $1 \ne 0$) and $S_0 = \{0,\, t+1,\, t^2+1,\, t^2+t+1\}$ (whose sum is also $1 \ne 0$). Neither fiber is an affine $2$-plane, a contradiction.
 
 \emph{Step 3 (Case $d_x = d_y =: d$).}
-Let $u := x_1 + y_1$. Then $x_2 + y_1 = x_1 + y_2 = u + d$ and $x_2 + y_2 = u$. Comparing the two $x$-edges at $z = z_1$ (for $y = y_1$ and $y = y_2$) gives:
+Let $u := x_1 + y_1$. Then $x_2 + y_1 = x_1 + y_2 = u + d$ and $x_2 + y_2 = u$. Comparing the two $x$-edges at $z = z_1$ (for $y = y_1$ and $y = y_2$) gives
 \begin{align*}
   \Tr_{\F_8/\F_2}\!\bigl((u+d)^{-1}(x_1+z_1+d) + u^{-1}(x_1+z_1)\bigr) &= s_{x_1}+s_{x_2},\\
   \Tr_{\F_8/\F_2}\!\bigl(u^{-1}(x_1+z_1+d) + (u+d)^{-1}(x_1+z_1)\bigr) &= s_{x_1}+s_{x_2}.
@@ -124,21 +142,24 @@ Adding these two equations cancels $s_{x_1}+s_{x_2}$ and the $(x_1+z_1)$ terms, 
 \]
 Setting $\tau := u d^{-1} \in \F_8$, this reads $\Tr_{\F_8/\F_2}(\tau^{-1} + (\tau+1)^{-1}) = 0$.
 If $\tau \in \{0,1\}$, then $\tau^{-1}+(\tau+1)^{-1} = 1$ and $\Tr_{\F_8/\F_2}(1) = 1$.
-If $\tau \in \F_8\setminus\{0,1\}$, put $\eta := \tau^2+\tau \ne 0$; then $\Tr_{\F_8/\F_2}(\eta) = \eta+\eta^2+\eta^4 = 0$, so dividing by $\eta$ yields $\eta^3 + \eta + 1 = 0$. Hence $v := \eta^{-1} = \tau^{-1} + (\tau+1)^{-1}$ satisfies $v^3 + v^2 + 1 = 0$, i.e., $v^3 = v^2+1$, and therefore
+If $\tau \in \F_8\setminus\{0,1\}$, put $\eta := \tau^2+\tau \ne 0$; then $\Tr_{\F_8/\F_2}(\eta) = \eta+\eta^2+\eta^4 = 0$, so dividing by $\eta$ yields $\eta^3 + \eta + 1 = 0$. Hence $v := \eta^{-1} = \tau^{-1} + (\tau+1)^{-1}$ satisfies $v^3 + v^2 + 1 = 0$, that is, $v^3 = v^2+1$, and therefore
 \[
   \Tr_{\F_8/\F_2}(v) = v + v^2 + v^4 = v + v^2 + v(v^2+1) = v^2 + v^3 = 1 \ne 0,
 \]
-a contradiction in all cases. Restriction to any subcube $[n]^3 \subseteq [16]^3$ yields $m(n)=0$ for all $n \le 16$.
+a contradiction in every case. Restricting $f$ to any subcube $[n]^3 \subseteq [16]^3$ yields $m(n)=0$ for all $n \le 16$.
 \end{proof}
 
-\begin{remark}[Structure, frozen-core extensions, and {$[17]^3$}]\label{rem:cube16}
-The coloring~\eqref{eq:cube16} is perfectly balanced ($2048$ ones and $2048$ zeros; \texttt{cube16\_ones\_eq}) and contains exactly $1344$ monochromatic rectangles in every layer (filling $21504/28800 = 74.7\%$ of all colored rectangle slots; \texttt{cube16\_\allowbreak layer\_\allowbreak rectCount}).
-Keeping~\eqref{eq:cube16} frozen on $[16]^3$, it admits \emph{no single-shell extension} to $[17]^3$ (nor even to $[16]\times[17]\times[17]$): encoding the $[17]^3$ shell extension as a DIMACS SAT instance ($817$ variables, $111{,}616$ clauses; generator in \texttt{scripts/\allowbreak sat\_shell17.py}) yields \texttt{UNSAT} under CaDiCaL~\cite{Biere2024}, Glucose, and MiniSat (these SAT checks are not formalized in Lean).
-By contrast, the frozen $[16]^3$ core \emph{does} admit a box-free extension along one axis to $[16]\times[16]\times[18]$ (\texttt{cert\_16x16x18.txt}, kernel-verified in Lean~4 as \texttt{grid16x16x18\_\allowbreak isBoxFree}, yielding $N(a,b)\ge 18$ for all $a,b\le 16$), though not to $[16]\times[16]\times[19]$ ($768$ variables, $150{,}912$ clauses, \texttt{UNSAT}).
-Optimizing the $17$th shell around~\eqref{eq:cube16} produces a $2$-coloring of $[17]^3$ with exactly $220$ monochromatic boxes (\texttt{cert\_\allowbreak 17x17x17\_\allowbreak m220.txt}), establishing $m(17) \le 220$ (kernel-verified in Lean~4 as \texttt{mCube\_17\_le\_220}).
+\begin{remark}[Structure, Lean-verified extensions, and external SAT observations]\label{rem:cube16}
+The coloring~\eqref{eq:cube16} is balanced ($2048$ ones and $2048$ zeros; \texttt{cube16\_ones\_eq}) and contains exactly $1344$ monochromatic rectangles in every $z$-layer (filling $21504/28800 = 74.7\%$ of all colored rectangle slots; \texttt{cube16\_layer\_rectCount}).
+Two concrete extensions of the frozen $[16]^3$ core are formally verified in Lean~4 (including explicit cell-by-cell agreement with~\eqref{eq:cube16} on $[16]^3$):
+\begin{itemize}[nosep]\raggedright
+  \item a box-free coloring of $[16]\times[16]\times[18]$ (\texttt{cert\_16x16x18.txt}, verified by \texttt{grid16x16x18\_isBoxFree} and \texttt{grid16x16x18\_extends\_cube16}), which implies that $[a]\times[b]\times[18]$ admits a box-free $2$-coloring---and hence $N(a,b) \ge 18$ in $\N\cup\{\infty\}$---for all $a,b \le 16$ (\texttt{exists\_isBoxFree\_of\_le\_16\_18}, \texttt{NGrid\_ge\_18\_of\_le\_16});
+  \item a $2$-coloring of $[17]^3$ with exactly $220$ monochromatic boxes (\texttt{cert\_17x17x17\_m220.txt}, verified by \texttt{grid17x17x17\_boxCount\_eq\_220} and \texttt{grid17x17x17\_extends\_cube16}), proving $m(17) \le 220$ (\texttt{mCube\_17\_le\_220}).
+\end{itemize}
+Outside the formal proof chain, we also encoded three frozen-core extension queries around~\eqref{eq:cube16} as DIMACS SAT instances via \texttt{scripts/sat\_shell17.py}: $[17]^3$ ($817$ variables, $111{,}616$ clauses), $[16]\times[17]\times[17]$ ($528$ variables, $57{,}344$ clauses), and $[16]\times[16]\times[19]$ ($768$ variables, $150{,}912$ clauses). Running CaDiCaL~\cite{Biere2024}, Glucose, and MiniSat reported \texttt{UNSAT} on all three instances. Because no independently checkable UNSAT proof certificates are archived here, these three negative frozen-core results are recorded strictly as reported computational observations and are not used in any theorem.
 \end{remark}
 
-We also record an elementary refutation of $m(11)=8$ directly via the Paley $(11,5,2)$ biplane~\cite{vLW2001}.
+Alongside Genkin's $\F_{121}^*$ cyclotomic construction for $[11]^3$~\cite[Theorem~4.1]{Genkin2026v1}, we record a short, purely algebraic proof that $[11]^3$ is box-free using the Paley $(11,5,2)$ biplane~\cite{vLW2001}.
 
 \begin{proposition}\label{prop:paley11}
 Let $Q = \{1,3,4,5,9\} \subset \Z/11\Z$ be the set of nonzero quadratic residues modulo~$11$. The coloring $g(x,y,z) = \mathbf{1}[(x+y+z)\bmod 11 \in Q]$ on $[11]^3$ is box-free.
@@ -148,16 +169,16 @@ Let $Q = \{1,3,4,5,9\} \subset \Z/11\Z$ be the set of nonzero quadratic residues
 For $X \in \{Q, Q^c\}$ and $a \in (\Z/11\Z)^\times$, let $T_a(X) := X \cap (X - a)$. Because $Q$ is an $(11,5,2)$ difference set and $Q^c$ is an $(11,6,3)$ difference set in $\Z/11\Z$, we have $|T_a(Q)| = 2$ and $|T_a(Q^c)| = 3$ for every $a \ne 0$.
 A monochromatic box of color~$X$ gives $s \in \Z/11\Z$ and $a,b,c \in (\Z/11\Z)^\times$ such that $s + \{0,a\} + \{0,b\} + \{0,c\} \subseteq X$, which is equivalent to $\{s,\, s+b,\, s+c,\, s+b+c\} \subseteq T_a(X)$.
 The subset $\{s,\, s+b,\, s+c,\, s+b+c\}$ has four distinct elements unless $c \equiv \pm b \pmod{11}$, in which case it is a $3$-term arithmetic progression $\{s, s+b, s+2b\}$ (for $c=b$) or $\{s-b, s, s+b\}$ (for $c=-b$).
-Since $|T_a(Q)| = 2$, $X = Q$ is impossible; for $X = Q^c$, the $3$-element set $T_a(Q^c)$ would have to be a $3$-term arithmetic progression.
+Since $|T_a(Q)| = 2$, the case $X = Q$ is impossible; for $X = Q^c$, the $3$-element set $T_a(Q^c)$ must be a $3$-term arithmetic progression.
 However, $T_1(Q^c) = \{6,7,10\}$ has pairwise differences $\pm 1, \pm 3, \pm 4$ and is not an arithmetic progression. Since $-1 \notin Q$, multiplication by $a$ preserves $Q$ when $a \in Q$ and swaps $Q$ with $Q^c \setminus \{0\}$ when $a \notin Q$, giving $T_a(Q^c) = a\,T_1(Q^c)$ for $a \in Q$ and $T_a(Q^c) = (-a)\bigl(T_1(Q^c)+1\bigr)$ for $a \notin Q$. Every $T_a(Q^c)$ is thus an affine image of $T_1(Q^c)$ and cannot be a $3$-term arithmetic progression, a contradiction.
 \end{proof}
 
-\section{Exact Asymptotics of \texorpdfstring{$m(n)$}{m(n)} and \texorpdfstring{$\rho(n,n)$}{rho(n,n)} (Problem 2)}\label{sec:asymp}
+\section{Exact Asymptotics of \texorpdfstring{$m(n)$}{m(n)} and \texorpdfstring{$\rho(n,n)$}{rho(n,n)}}\label{sec:asymp}
 
-Problem~2 of~\cite{AM2026} asks whether $m(n)/\binom{n}{2}^3$ has a limit as $n\to\infty$, or even whether $m(n)$ has polynomial order $n^\alpha$. Using the standard iterated Cauchy--Schwarz argument (equivalent to the Sidorenko/box-norm property of $K_{2,2,2}^{(3)}$ and $K_{2,2}$; see, e.g.,~\cite{Lovasz2012}) paired with uniform averaging, we determine the exact limiting density in both 3D and 2D.
+Problem~2 of~\cite{AM2026} asks whether $m(n)/\binom{n}{2}^3$ has a limit as $n\to\infty$, or even whether $m(n)$ has polynomial order $n^\alpha$. In the spirit of box-norm inequalities for graph homomorphism densities (see~\cite{Lovasz2012} for the graph setting), an elementary self-contained iterated Cauchy--Schwarz argument paired with uniform averaging determines the exact limiting density in both three and two dimensions.
 
 \begin{theorem}\label{thm:lim3d}
-For every $n \ge 1$,
+For every integer $n \ge 1$,
 \begin{equation}\label{eq:finite3d}
   n^6 \;\le\; 128\Bigl(8\,m(n) + n^6 - n^3(n-1)^3\Bigr)
   \qquad\text{and}\qquad
@@ -174,7 +195,7 @@ Consequently,
 \begin{proof}
 For the upper bound in~\eqref{eq:finite3d} (trivial for $n=1$ since $m(1)=0$), each of the $\binom{n}{2}^3$ axis-parallel boxes has $8$ distinct corners and is monochromatic in exactly $2\cdot 2^{n^3-8} = 2^{n^3}/128$ of the $2^{n^3}$ colorings of $[n]^3$. Averaging over all $2^{n^3}$ colorings yields a coloring with at most $\binom{n}{2}^3/128$ monochromatic boxes.
 
-For the lower bound in~\eqref{eq:finite3d}, fix any 2-coloring $f : [n]^3 \to \{0,1\}$. For each color $c \in \{0,1\}$, let $g_c(x,y,z) := \mathbf{1}[f(x,y,z)=c]$, let $S_c := \sum_{x,y,z} g_c(x,y,z)$, and define the ordered $6$-tuple homomorphism count
+For the lower bound in~\eqref{eq:finite3d}, fix any $2$-coloring $f : [n]^3 \to \{0,1\}$. For each color $c \in \{0,1\}$, let $g_c(x,y,z) := \mathbf{1}[f(x,y,z)=c]$, let $S_c := \sum_{x,y,z} g_c(x,y,z)$, and define the ordered $6$-tuple count
 \[
   H_c := \sum_{x_1,x_2,y_1,y_2,z_1,z_2 \in [n]} \prod_{i,j,k \in \{1,2\}} g_c(x_i,y_j,z_k)
   = \sum_{x_1,x_2,y_1,y_2} \left(\sum_z \prod_{i,j} g_c(x_i,y_j,z)\right)^2.
@@ -184,25 +205,31 @@ Applying Cauchy--Schwarz over the $n^4$ tuples $(x_1,x_2,y_1,y_2)$ gives
   n^4 H_c \;\ge\; \left(\sum_z R_c(z)\right)^2,
   \qquad R_c(z) := \sum_{x_1,x_2,y_1,y_2} \prod_{i,j\in\{1,2\}} g_c(x_i,y_j,z).
 \]
-For each fixed layer $z$, writing $s_c(z) := \sum_{x,y} g_c(x,y,z)$ and applying Cauchy--Schwarz first over $(y_1,y_2)\in[n]^2$ and then over $x\in[n]$ gives
+For each fixed layer $z$, writing $s_c(z) := \sum_{x,y} g_c(x,y,z)$ and applying Cauchy--Schwarz first over $(y_1,y_2)\in[n]^2$ and then over $x\in[n]$ yields
 \[
   n^2 R_c(z) = n^2 \sum_{y_1,y_2}\!\left(\sum_x g_c(x,y_1,z)g_c(x,y_2,z)\right)^2
   \ge \left(\sum_x \Bigl(\sum_y g_c(x,y,z)\Bigr)^2\right)^2
   \ge \frac{s_c(z)^4}{n^2},
 \]
-so $n^4 R_c(z) \ge s_c(z)^4$. Summing over $z$ and applying Cauchy--Schwarz twice on $z\in[n]$ yields $n^3\sum_z s_c(z)^4 \ge n^2(\sum_z s_c(z)^2)^2 \ge (\sum_z s_c(z))^4 = S_c^4$, so $n^7 \sum_z R_c(z) \ge S_c^4$ and hence $n^{18} H_c \ge S_c^8$.
-Adding $c=0$ and $c=1$ with $S_0 + S_1 = n^3$, the polynomial identity
+so $n^4 R_c(z) \ge s_c(z)^4$. Summing over $z$ and applying Cauchy--Schwarz twice on $z\in[n]$ gives $n^3\sum_z s_c(z)^4 \ge n^2(\sum_z s_c(z)^2)^2 \ge (\sum_z s_c(z))^4 = S_c^4$, so $n^7 \sum_z R_c(z) \ge S_c^4$ and hence $n^{18} H_c \ge S_c^8$.
+Adding $c=0$ and $c=1$ with $S_0 + S_1 = n^3$, the identity
 \[
   128(a^8+b^8) - (a+b)^8 = 28(a+b)^6(a-b)^2 + 70(a+b)^4(a-b)^4 + 28(a+b)^2(a-b)^6 + (a-b)^8 \ge 0
 \]
 gives $128 n^{18}(H_0 + H_1) \ge (S_0 + S_1)^8 = n^{24}$, whence $128(H_0+H_1) \ge n^6$.
-Finally, the non-degenerate $6$-tuples ($x_1\ne x_2$, $y_1\ne y_2$, $z_1\ne z_2$) contribute exactly $8\,\mathrm{boxCount}(f)$ to $H_0+H_1$, while the degenerate $6$-tuples have total count $n^6 - n^3(n-1)^3$ and each contributes at most $1$. Thus $H_0+H_1 \le 8\,\mathrm{boxCount}(f) + n^6 - n^3(n-1)^3$, proving~\eqref{eq:finite3d}. Dividing by $8\binom{n}{2}^3 = n^3(n-1)^3$ and letting $n\to\infty$ gives the limit $1/128$ by the squeeze theorem.
+Finally, the nondegenerate $6$-tuples ($x_1\ne x_2$, $y_1\ne y_2$, $z_1\ne z_2$) contribute exactly $8\,\mathrm{boxCount}(f)$ to $H_0+H_1$, while the degenerate $6$-tuples have total count $n^6 - n^3(n-1)^3$ and each contributes at most $1$. Thus $H_0+H_1 \le 8\,\mathrm{boxCount}(f) + n^6 - n^3(n-1)^3$, proving~\eqref{eq:finite3d}. Dividing by $8\binom{n}{2}^3 = n^3(n-1)^3$ and letting $n\to\infty$ gives the limit $1/128$ by the squeeze theorem.
 \end{proof}
 
-By the same 2D slice inequality $n^4 R_c \ge S_c^4$ together with $8(a^4+b^4)-(a+b)^4 = 6(a+b)^2(a-b)^2+(a-b)^4\ge 0$ and~\cite[Lemma~7.1]{AM2026}, we also obtain the 2D asymptotic limit requested in~\cite[Problem~4]{AM2026}.
+By the same $2\mathrm{D}$ slice inequality $n^4 R_c \ge S_c^4$, together with $8(a^4+b^4)-(a+b)^4 = 6(a+b)^2(a-b)^2+(a-b)^4\ge 0$ and uniform averaging, we also obtain the $2\mathrm{D}$ diagonal limit requested in~\cite[Problem~4]{AM2026}.
 
 \begin{theorem}\label{thm:lim2d}
-For every $n \ge 1$, $n^4 \le 8(4\rho(n,n) + n^4 - n^2(n-1)^2)$ and $8\rho(n,n) \le \binom{n}{2}^2$. Consequently,
+For every integer $n \ge 1$,
+\[
+  n^4 \;\le\; 8\Bigl(4\,\rho(n,n) + n^4 - n^2(n-1)^2\Bigr)
+  \qquad\text{and}\qquad
+  8\,\rho(n,n) \;\le\; \binom{n}{2}^2.
+\]
+Consequently,
 \[
   \lim_{n\to\infty} \frac{\rho(n,n)}{\binom{n}{2}^2} \;=\; \frac{1}{8}.
 \]
@@ -210,16 +237,17 @@ For every $n \ge 1$, $n^4 \le 8(4\rho(n,n) + n^4 - n^2(n-1)^2)$ and $8\rho(n,n) 
 
 \section{Parity-Sharpened Lower Bound and Two Infinite Exact Families for \texorpdfstring{$\rho(n,n)$}{rho(n,n)}}\label{sec:rho}
 
-Alm and Miller~\cite[Problem~4]{AM2026} observed that the plain convexity lower bound was sharp for every nonzero entry of~\cite[Table~2]{AM2026} \emph{except} $\rho(5,5)=2$, and asked to characterize when convexity is sharp. We resolve this for all diagonal pairs $(q,q)$ with $q$ an odd prime power: convexity is sharp for all $q\equiv 3\pmod 4$, fails by at least $+2m^2$ for \emph{every} $n = 4m+1$, and our parity-sharpened bound is exact for all prime powers $q\equiv 1\pmod 4$.
+Alm and Miller~\cite[Problem~4]{AM2026} observed that the plain convexity lower bound was sharp for every nonzero entry of~\cite[Table~2]{AM2026} except $\rho(5,5)=2$, and asked when convexity is sharp. We answer this across all odd prime powers $q$: plain convexity is sharp whenever $q\equiv 3\pmod 4$, fails by at least $+2m^2$ for every $n = 4m+1$, and our parity-sharpened bound is exact whenever $q\equiv 1\pmod 4$.
 
 \subsection{The Parity-Sharpened Lower Bound}
-For a 2-coloring $f : [a]\times[b] \to \{0,1\}$, let $k_{1,i,j}$ (resp.\ $k_{0,i,j}$) be the number of rows where columns $i<j$ are both $1$ (resp.\ both $0$), and let $c_j := \sum_{x=1}^a f(x,j)$ be the weight of column~$j$. Then $\mathrm{rectCount}(f) = \sum_{i<j}(\binom{k_{1,i,j}}{2}+\binom{k_{0,i,j}}{2})$, and summing $f(x,i)+f(x,j)-1 \in \{-1,0,1\}$ over all $a$ rows yields the exact parity identity
+For a $2$-coloring $f : [a]\times[b] \to \{0,1\}$, let $k_{1,i,j}$ (respectively $k_{0,i,j}$) be the number of rows where columns $i<j$ are both $1$ (respectively both $0$), and let $c_j := \sum_{x=1}^a f(x,j)$ be the weight of column~$j$. Then $\mathrm{rectCount}(f) = \sum_{i<j}(\binom{k_{1,i,j}}{2}+\binom{k_{0,i,j}}{2})$. Summing $f(x,i)+f(x,j)-1 \in \{-1,0,1\}$ over all $a$ rows yields the exact parity identity
 \begin{equation}\label{eq:parity}
   k_{1,i,j} - k_{0,i,j} \;=\; c_i + c_j - a.
 \end{equation}
+Whenever $a$ is odd and columns $i$ and $j$ have the same parity of weight,~\eqref{eq:parity} forces $k_{1,i,j}$ and $k_{0,i,j}$ to be unequal, preventing both from attaining the convexity center simultaneously.
 
 \begin{theorem}[General Parity-Sharpened Bound]\label{thm:parity}
-Let $a$ be odd, $b \ge 2$, and $m \ge 1$ be an integer. Set $r_0 := \binom{\lfloor b/2\rfloor}{2}+\binom{\lceil b/2\rceil}{2}$. Then
+Let $a$ be odd, $b \ge 2$, and $m \ge 1$ be an integer, and set $r_0 := \binom{\lfloor b/2\rfloor}{2}+\binom{\lceil b/2\rceil}{2}$. Then
 \begin{equation}\label{eq:parity-general}
   2\,\rho(a,b) \;\ge\; 2m(m-1)\binom{b}{2} + (2m-1)\Bigl(a\,r_0 - 2m\binom{b}{2}\Bigr) + r_0.
 \end{equation}
@@ -243,74 +271,80 @@ Summing over all $\binom{b}{2}$ pairs, using $\sum_{i<j}(k_{1,i,j}+k_{0,i,j}) \g
 \begin{corollary}\label{cor:m21}
 Theorem~\ref{thm:parity} yields the following immediate consequences:
 \begin{enumerate}[nosep]
-  \item $m=1$: $\rho(5,5) \ge 2$ (recovering~\cite[Theorem~5.1]{AM2026});
-  \item $m=2$: $\rho(9,9) \ge 80$ (vs.\ convexity $72$), hence by~\eqref{eq:layer}, $N(9,9) \le \lfloor 2\cdot 36^2/80\rfloor = 32$ (improving~\cite[Table~1]{AM2026}, derived from~\cite{CFP2011}, from $36$ to $32$, where plain convexity gave no improvement);
-  \item $m=3,4$: $\rho(13,13) \ge 486$ (vs.\ $468$) and $\rho(17,17) \ge 1664$ (vs.\ $1632$);
-  \item $m=5$: $\rho(21,21) \ge 4250$ (vs.\ convexity $4200$ and prior best $4201$ in~\cite[Theorem~7.4]{AM2026}), hence by~\eqref{eq:layer},
+  \item For $m=1$, $\rho(5,5) \ge 2$ (recovering~\cite[Theorem~5.1]{AM2026}).
+  \item For $m=2$, $\rho(9,9) \ge 80$ (versus convexity $72$), so~\eqref{eq:layer} gives $N(9,9) \le \lfloor 2\cdot 36^2/80\rfloor = 32$ (improving~\cite[Table~1]{AM2026} from $36$ to $32$, where plain convexity gave no improvement).
+  \item For $m=3$ and $m=4$, $\rho(13,13) \ge 486$ (versus $468$) and $\rho(17,17) \ge 1664$ (versus $1632$).
+  \item For $m=5$, $\rho(21,21) \ge 4250$ (versus convexity $4200$ and prior best $4201$ in~\cite[Theorem~7.4]{AM2026}), so~\eqref{eq:layer} gives
   \[
     m(21) \;\ge\; 21 \cdot 4250 - 2\binom{21}{2}^2 \;=\; 89250 - 88200 \;=\; 1050,
   \]
-  improving~\cite[Corollary~7.7]{AM2026} ($m(21)\ge 21$) by a factor of $50$;
-  \item $(a,b) = (9,7), m=2$: $\rho(7,9) = \rho(9,7) \ge 42$ (vs.\ convexity $40$), hence $N(7,9) \le \lfloor 2\cdot 21\cdot 36 / 42\rfloor = 36$ (improving~\cite[Table~1]{AM2026} from $39$ to $36$, whereas plain convexity only gave $37$).
+  improving~\cite[Corollary~7.7]{AM2026} ($m(21)\ge 21$) by a factor of $50$.
+  \item For $(a,b) = (9,7)$ and $m=2$, $\rho(7,9) = \rho(9,7) \ge 42$ (versus convexity $40$), so~\eqref{eq:layer} gives $N(7,9) \le \lfloor 2\cdot 21\cdot 36 / 42\rfloor = 36$ (improving~\cite[Table~1]{AM2026} from $39$ to $36$, whereas plain convexity in~\cite[Table~2]{Genkin2026v1} gave $37$).
 \end{enumerate}
 \end{corollary}
 
 \subsection{Two Infinite Exact Prime-Power Families}
 
+We now show that both plain convexity (at $n=4m-1$) and the parity bound~\eqref{eq:parity-4m1} (at $n=4m+1$) are attained infinitely often, covering every odd prime power.
+
 \begin{theorem}[Infinite Family I: $n = 4m - 1$, Convexity Sharp]\label{thm:hadamard}
-For every $m \ge 1$, $\rho(4m-1,4m-1) \ge \binom{4m-1}{2}(m-1)^2$, with equality whenever a symmetric $(4m-1,2m-1,m-1)$ Hadamard design~\cite{vLW2001} exists. In particular, for every prime power $q = p^k = 4m - 1$,
+For every integer $m \ge 1$, $\rho(4m-1,4m-1) \ge \binom{4m-1}{2}(m-1)^2$, with equality whenever a symmetric $(4m-1,2m-1,m-1)$ Hadamard design~\cite{vLW2001} exists. In particular, for every prime power $q = p^k = 4m - 1$,
 \[
   \rho(q, q) \;=\; \binom{q}{2}(m-1)^2.
 \]
 \end{theorem}
 
 \begin{proof}
-The lower bound follows from plain convexity around $q_0 = m-1$: each row contributes at least $\binom{2m-1}{2}+\binom{2m}{2} = (2m-1)^2$, so $\sum_{i<j}(k_{1,i,j}+k_{0,i,j}) \ge (4m-1)(2m-1)^2 = (2m-1)\binom{4m-1}{2}$, and $\binom{k}{2} \ge (m-1)k - \binom{m}{2}$ gives $2\rho \ge 2(m-1)(4m-1)(2m-1)^2 - 2\binom{4m-1}{2}(m-1)m = 2\binom{4m-1}{2}(m-1)^2$.
+The lower bound follows from plain convexity around $q_0 = m-1$: each row contributes at least $\binom{2m-1}{2}+\binom{2m}{2} = (2m-1)^2$, so $\sum_{i<j}(k_{1,i,j}+k_{0,i,j}) \ge (4m-1)(2m-1)^2 = (2m-1)\binom{4m-1}{2}$, and $\binom{k}{2} \ge (m-1)k - \binom{m}{2}$ gives $2\rho(4m-1,4m-1) \ge 2(m-1)(4m-1)(2m-1)^2 - 2\binom{4m-1}{2}(m-1)m = 2\binom{4m-1}{2}(m-1)^2$.
 Conversely, in the incidence matrix of a symmetric $(4m-1,2m-1,m-1)$ design, every pair of columns shares $k_1 = m-1$ ones and $k_0 = m$ zeros, contributing $\binom{m-1}{2}+\binom{m}{2} = (m-1)^2$ rectangles per pair.
 When $q = 4m-1$ is a prime power, $-1$ is a non-square in $\F_q$, so the Paley matrix $f(x,y) = \mathbf{1}[y-x \in (\F_q^\times)^2]$ has $k_1$ for a distinct column pair $(y_1,y_2)$ equal to the number of $u \in (\F_q^\times)^2$ with $u - d \in (\F_q^\times)^2$, where $d = y_2 - y_1 \ne 0$. Scaling by $d^{-1}$ when $d \in (\F_q^\times)^2$---or replacing $d$ by $-d \in (\F_q^\times)^2$ and swapping $(y_1,y_2)$ when $d \notin (\F_q^\times)^2$---reduces to $d = 1$. The $4$-to-$1$ parametrization $x^2 - y^2 = 1 \iff (x+y)(x-y) = 1$ has $q-1-2 = 4(m-1)$ solutions with $x,y\ne 0$, giving $k_1 = m-1$, and $k_0 = m$ by~\eqref{eq:parity}.
 \end{proof}
 
 \begin{theorem}[Infinite Family II: $n = 4m + 1$, Parity Bound Sharp]\label{thm:conference}
-Let $G$ be any strongly regular conference graph $\srg(4m+1, 2m, m-1, m)$~\cite{vLW2001} ($m \ge 1$), and let $D \subseteq V(G)$ be \emph{any} subset of size $2m$ (or, by color complementation, $2m+1$). Define the $(4m+1)\times(4m+1)$ binary matrix $A$ by $A_{u,v} = \mathbf{1}[u\sim v]$ for $u\ne v$ and $A_{u,u} = \mathbf{1}[u\in D]$. Then $A$ has exactly $2m^2(m-1)(4m+1)+2m^2$ monochromatic rectangles. Consequently, for every prime power $q = p^k = 4m + 1$ (via the Paley graph on $\F_q$),
+Let $G$ be any strongly regular conference graph $\srg(4m+1, 2m, m-1, m)$~\cite{vLW2001} with $m \ge 1$, and let $D \subseteq V(G)$ be any subset of size $2m$ or $2m+1$. Define the $(4m+1)\times(4m+1)$ binary matrix $A$ by $A_{u,v} = \mathbf{1}[u\sim v]$ for $u\ne v$ and $A_{u,u} = \mathbf{1}[u\in D]$. Then $A$ has exactly $2m^2(m-1)(4m+1)+2m^2$ monochromatic rectangles. Consequently, for every prime power $q = p^k = 4m + 1$ (via the Paley graph on $\F_q$),
 \[
   \rho(q, q) \;=\; 2m^2(m-1)(4m+1) + 2m^2 \;=\; \frac{(q-1)^3(q-4)}{32}.
 \]
 \end{theorem}
 
 \begin{proof}
-It suffices to treat $|D| = 2m$ (the case $|D| = 2m+1$ follows by swapping $0$ and $1$ and replacing $G$ with its isomorphic complement $\overline{G}$). Fix distinct vertices $u,v \in V(G)$ and set $d_u = \mathbf{1}[u\in D]$, $d_v = \mathbf{1}[v\in D]$.
+We first treat the case $|D| = 2m$. Fix distinct vertices $u,v \in V(G)$ and set $d_u = \mathbf{1}[u\in D]$, $d_v = \mathbf{1}[v\in D]$.
 Among the $4m-1$ rows $w \notin \{u,v\}$:
 \begin{itemize}[nosep]
-  \item if $u \sim v$, there are $m-1$ common neighbors, $m$ neighbors of $u$ only, $m$ of $v$ only, and hence $(4m-1)-(m-1)-2m = m$ common non-neighbors. Including rows $u$ and $v$ gives $(k_1,k_0) = (m-1+d_u+d_v,\, m)$;
-  \item if $u \not\sim v$, there are $m$ common neighbors, $m$ neighbors of $u$ only, $m$ of $v$ only, and hence $m-1$ common non-neighbors. Including rows $u$ and $v$ gives $(k_1,k_0) = (m,\, m+1-d_u-d_v)$.
+  \item if $u \sim v$, there are $m-1$ common neighbors, $m$ neighbors of $u$ only, $m$ of $v$ only, and hence $(4m-1)-(m-1)-2m = m$ common non-neighbors; including rows $u$ and $v$ gives $(k_1,k_0) = (m-1+d_u+d_v,\, m)$;
+  \item if $u \not\sim v$, there are $m$ common neighbors, $m$ neighbors of $u$ only, $m$ of $v$ only, and hence $m-1$ common non-neighbors; including rows $u$ and $v$ gives $(k_1,k_0) = (m,\, m+1-d_u-d_v)$.
 \end{itemize}
-Therefore the contribution $\binom{k_1}{2}+\binom{k_0}{2}$ of the pair $\{u,v\}$ is:
+Therefore the contribution $\binom{k_1}{2}+\binom{k_0}{2}$ of the unordered pair $\{u,v\}$ is
 \begin{itemize}[nosep]
   \item $2\binom{m}{2} = m(m-1)$ whenever $d_u \ne d_v$ (all $2m(2m+1)$ cross pairs);
-  \item $\binom{m}{2}+\binom{m+1}{2} = m^2$ when $d_u=d_v=1,\, u\sim v$ ($e_1$ pairs) or $d_u=d_v=0,\, u\not\sim v$ ($\binom{2m+1}{2}-e_0$ pairs);
-  \item $\binom{m-1}{2}+\binom{m}{2} = (m-1)^2$ when $d_u=d_v=1,\, u\not\sim v$ ($\binom{2m}{2}-e_1$ pairs) or $d_u=d_v=0,\, u\sim v$ ($e_0$ pairs).
+  \item $\binom{m}{2}+\binom{m+1}{2} = m^2$ when $d_u=d_v=1$ with $u\sim v$ ($e_1$ pairs) or $d_u=d_v=0$ with $u\not\sim v$ ($\binom{2m+1}{2}-e_0$ pairs);
+  \item $\binom{m-1}{2}+\binom{m}{2} = (m-1)^2$ when $d_u=d_v=1$ with $u\not\sim v$ ($\binom{2m}{2}-e_1$ pairs) or $d_u=d_v=0$ with $u\sim v$ ($e_0$ pairs).
 \end{itemize}
-Because $G$ is $2m$-regular, summing degrees inside $D$ and $D^c$ gives $2e_1 + e(D,D^c) = 4m^2$ and $2e_0 + e(D,D^c) = 2m(2m+1)$, so $e_0 - e_1 = m$ \emph{regardless of the choice of $D$}. Thus the number of $m^2$-pairs is $e_1 + \binom{2m+1}{2} - e_0 = m(2m+1) - m = 2m^2$, and the number of $(m-1)^2$-pairs is $\binom{2m}{2} - e_1 + e_0 = m(2m-1) + m = 2m^2$. Summing gives
+Because $G$ is $2m$-regular, summing degrees inside $D$ and $D^c$ gives $2e_1 + e(D,D^c) = 4m^2$ and $2e_0 + e(D,D^c) = 2m(2m+1)$, so $e_0 - e_1 = m$ regardless of the choice of $D$. Thus the number of $m^2$-pairs is $e_1 + \binom{2m+1}{2} - e_0 = m(2m+1) - m = 2m^2$, and the number of $(m-1)^2$-pairs is $\binom{2m}{2} - e_1 + e_0 = m(2m-1) + m = 2m^2$. Summing over all pairs gives
 \[
   \mathrm{rectCount}(A) = 2m(2m+1)m(m-1) + 2m^2\cdot m^2 + 2m^2(m-1)^2 = 2m^2(m-1)(4m+1) + 2m^2,
 \]
-matching Theorem~\ref{thm:parity}. When $q = 4m+1$ is a prime power, $-1$ is a square in $\F_q$, so the Paley graph $u\sim v \iff v-u \in (\F_q^\times)^2$ is symmetric and $2m$-regular. For $u \sim v$, scaling by $(v-u)^{-1} \in (\F_q^\times)^2$ reduces common neighbors to solutions of $x^2 - y^2 = 1$ with $x,y \ne 0$, giving $4\lambda = q - 1 - 4 = 4(m-1)$ and $\lambda = m-1$. For $u \not\sim v$, the Möbius map $w \mapsto (w-u)/(w-v)$ bijects common neighbors onto $\{t \in (\F_q^\times)^2\setminus\{1\} : t-1 \notin (\F_q^\times)^2\}$, whose cardinality is $(2m-1) - (m-1) = m$, giving $\mu = m$.
+matching Theorem~\ref{thm:parity}.
+
+For the complementary case $|D| = 2m+1$, note that the complement graph $\overline{G}$ of any $\srg(4m+1,2m,m-1,m)$ retains the exact same strongly regular parameters $\srg(4m+1,2m,m-1,m)$: every vertex has degree $4m - 2m = 2m$, and by the $4$-way partition of the $4m-1$ vertices outside $\{u,v\}$ above, any two adjacent vertices in $\overline{G}$ (non-adjacent in $G$) have $m-1$ common non-neighbors in $G$ (common neighbors in $\overline{G}$), while any two distinct non-adjacent vertices in $\overline{G}$ (adjacent in $G$) have $m$ common neighbors in $\overline{G}$. No self-complementarity of $G$ is required. Replacing $A$ by its color complement $1-A$ preserves $\mathrm{rectCount}$ and produces the conference matrix of $\overline{G}$ with diagonal subset $D^c$ of size $2m$, reducing immediately to the proved case.
+
+Finally, when $q = 4m+1$ is a prime power, $-1$ is a square in $\F_q$, so the Paley graph $u\sim v \iff v-u \in (\F_q^\times)^2$ is symmetric and $2m$-regular. For $u \sim v$, scaling by $(v-u)^{-1} \in (\F_q^\times)^2$ reduces common neighbors to solutions of $x^2 - y^2 = 1$ with $x,y \ne 0$, giving $4\lambda = q - 1 - 4 = 4(m-1)$ and $\lambda = m-1$. For $u \not\sim v$, the M\"obius map $w \mapsto (w-u)/(w-v)$ bijects common neighbors onto $\{t \in (\F_q^\times)^2\setminus\{1\} : t-1 \notin (\F_q^\times)^2\}$, whose cardinality is $(2m-1) - (m-1) = m$, giving $\mu = m$.
 \end{proof}
 
-\begin{remark}[Concrete diagonal values for OEIS \texttt{A399620}~\cite{OEIS}]
-Theorems~\ref{thm:hadamard} and~\ref{thm:conference}, together with the Sylvester $(15,7,3)$ Hadamard design and our verified witnesses for $n=10,12,14$, establish the exact values
+\begin{remark}[Exact diagonal values up to $n=31$]
+Theorems~\ref{thm:hadamard} and~\ref{thm:conference}, together with the Sylvester $(15,7,3)$ Hadamard design and our Lean-verified witnesses for $n \in \{10,12,14\}$, establish the exact diagonal values
 \begin{align*}
   \rho(9,9) &= 80, & \rho(10,10) &= 130, & \rho(11,11) &= 220, & \rho(12,12) &= 324,\\
   \rho(13,13) &= 486, & \rho(14,14) &= 672, & \rho(15,15) &= 945, & \rho(17,17) &= 1664,\\
   \rho(19,19) &= 2736, & \rho(23,23) &= 6325, & \rho(25,25) &= 9072, & \rho(27,27) &= 12636,\\
   \rho(29,29) &= 17150, & \rho(31,31) &= 22785.
 \end{align*}
-In particular, $\rho(17,17)=1664$ and $\rho(19,19)=2736$ replace the empirical upper bounds $1711$ and $2820$ in~\cite[Table~4]{AM2026} with exact values.
+In particular, $\rho(17,17)=1664$ and $\rho(19,19)=2736$ replace the heuristic upper bounds $1711$ and $2820$ in~\cite[Table~4]{AM2026} with exact values.
 \end{remark}
 
 \section{Complete \texorpdfstring{$12\times 12$}{12x12} Table of \texorpdfstring{$\rho(a,b)$}{rho(a,b)} and Improvements to \texorpdfstring{\cite[Tables~1 and~4]{AM2026}}{Alm--Miller Tables 1 and 4}}\label{sec:tables}
 
-Using simulated annealing with exact incremental counts verified independently in Python and inside Lean~4's kernel (\texttt{BoxFree.ExactRhoTable}), together with Theorems~\ref{thm:hadamard} and~\ref{thm:conference} for $(9,9)$ and $(11,11)$, we determined $\rho(a,b)$ for all 34 new pairs completing $3\le a\le b\le 12$ (extending the 21 entries of~\cite[Table~2]{AM2026} to the full $12\times 12$ range of~\cite[Table~1]{AM2026}). Every single entry matches either plain convexity (in the better orientation) or Theorem~\ref{thm:parity} exactly (see Table~\ref{tab:rho12}).
+Using simulated annealing with exact incremental counts to locate candidate matrices---verified independently in Python and inside Lean~4's kernel (\texttt{BoxFree.ExactRhoTable}), where the existence proofs are completely independent of the search heuristic---together with Theorems~\ref{thm:hadamard} and~\ref{thm:conference} for $(9,9)$ and $(11,11)$, we determined $\rho(a,b)$ exactly for all $34$ new pairs completing $3\le a\le b\le 12$ (extending the $21$ entries of~\cite[Table~2]{AM2026} to the full $12\times 12$ range of~\cite[Table~1]{AM2026}). Every entry matches either plain convexity (in the better orientation) or Theorem~\ref{thm:parity} exactly (Table~\ref{tab:rho12}).
 
 \begin{table}[ht]
 \centering
@@ -331,11 +365,11 @@ $\rho(a,b)$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
 12 &   &   &   &   &    &    &    &     &     & \textbf{324} \\
 \bottomrule
 \end{tabular}
-\caption{Complete exact values of $\rho(a,b)$ for $3\le a\le b\le 12$. Bold entries are the 34 new pairs beyond~\cite[Table~2]{AM2026}; daggers ($\dagger$) mark the three pairs where plain convexity is not sharp and Theorem~\ref{thm:parity} is attained exactly.}
+\caption{Complete exact values of $\rho(a,b)$ for $3\le a\le b\le 12$. Bold entries are the $34$ new exact pairs beyond~\cite[Table~2]{AM2026}; daggers ($\dagger$) mark the three pairs where plain convexity is not sharp and Theorem~\ref{thm:parity} is attained exactly.}
 \label{tab:rho12}
 \end{table}
 
-Applying~\cite[Lemma~4.1]{AM2026} (equation~\eqref{eq:layer}) to Table~\ref{tab:rho12} strictly improves \textbf{all 18 entries} of~\cite[Table~1]{AM2026} (derived from~\cite{CFP2011}) for $7\le a\le b\le 12$ with $b\ge 9$ (Table~\ref{tab:t1imp}). On the remaining 16 newly computed pairs ($3\le a\le 6$, $9\le b\le 12$), equation~\eqref{eq:layer} reproduces the existing entries of~\cite[Table~1]{AM2026} exactly; thus Table~\ref{tab:t1imp} exhausts what the layer bound~\eqref{eq:layer} yields across the full published table for~\cite[Problem~6]{AM2026}. In addition, Table~\ref{tab:t4} reports our improved bounds on all five entries of~\cite[Table~4]{AM2026} (plus $n=16$).
+Applying the layer bound~\eqref{eq:layer} to Table~\ref{tab:rho12} improves all $18$ entries of~\cite[Table~1]{AM2026} (which quotes the upper bounds of Cooper, Fenner, and Purewal~\cite{CFP2011}) for $7\le a\le b\le 12$ with $b\ge 9$ (Table~\ref{tab:t1imp}). On the remaining $16$ newly computed pairs ($3\le a\le 6$, $9\le b\le 12$), equation~\eqref{eq:layer} reproduces the entries already in~\cite[Table~1]{AM2026}. Thus Table~\ref{tab:t1imp} exhausts every improvement over~\cite[Table~1]{AM2026} attainable across $3\le a\le b\le 12$ by the layer-counting method~\eqref{eq:layer} alone. Sixteen of these $18$ bounds follow from plain convexity and already appeared in Genkin~v1~\cite[Table~2]{Genkin2026v1}; the remaining two entries, $N(7,9) \le 36$ (improving Genkin's $37$) and $N(9,9) \le 32$ (unimproved by plain convexity), rely on Theorem~\ref{thm:parity} and are new here. Table~\ref{tab:t4} records our strictly new improvements to all five entries of~\cite[Table~4]{AM2026} (plus $n=16$).
 
 \begin{table}[ht]
 \centering
@@ -344,15 +378,15 @@ Applying~\cite[Lemma~4.1]{AM2026} (equation~\eqref{eq:layer}) to Table~\ref{tab:
 \toprule
 $a \setminus b$ & 7 & 8 & 9 & 10 & 11 & 12 \\
 \midrule
-7  & $42^*$ (52) & 39 (45) & \textbf{36} (39) & \textbf{35} (36) & \textbf{32} (33) & \textbf{30} (32) \\
+7  & $42^*$ (52) & 39 (45) & $\mathbf{36}^\ddagger$ (39; \cite{Genkin2026v1}: 37) & \textbf{35} (36) & \textbf{32} (33) & \textbf{30} (32) \\
 8  &             & 39 (44) & \textbf{36} (39) & \textbf{35} (36) & \textbf{32} (33) & \textbf{30} (32) \\
-9  &             &         & \textbf{32} (36) & \textbf{31} (33) & \textbf{29} (30) & \textbf{28} (29) \\
+9  &             &         & $\mathbf{32}^\ddagger$ (36; \cite{Genkin2026v1}: 36) & \textbf{31} (33) & \textbf{29} (30) & \textbf{28} (29) \\
 10 &             &         &                  & \textbf{31} (32) & \textbf{29} (30) & \textbf{28} (29) \\
 11 &             &         &                  &                  & \textbf{27} (29) & \textbf{26} (27) \\
 12 &             &         &                  &                  &                  & \textbf{26} (27) \\
 \bottomrule
 \end{tabular}
-\caption{Updated upper bounds on $N(a,b)$ for $7\le a\le b\le 12$ via Table~\ref{tab:rho12} and~\eqref{eq:layer}. Parenthesized values are the entries of~\cite[Table~1]{AM2026} (derived from~\cite{CFP2011}); bold entries are the 18 new improvements beyond~\cite[Table~3]{AM2026} (with $(7,9)$ and $(9,9)$ requiring parity sharpening). The asterisk on $42^*$ indicates exactness (Theorem~\ref{thm:n77}).}
+\caption{Upper bounds on $N(a,b)$ for $7\le a\le b\le 12$ via Table~\ref{tab:rho12} and~\eqref{eq:layer}. Parenthesized values are the entries of~\cite[Table~1]{AM2026} (from~\cite{CFP2011}). Bold entries are the $18$ improvements over~\cite[Table~1]{AM2026} for $b\ge 9$: the $16$ plain-convexity entries agree with Genkin~v1~\cite[Table~2]{Genkin2026v1}, while the two entries marked $\ddagger$ ($(7,9)$ and $(9,9)$) require our parity bound (Theorem~\ref{thm:parity}) and strictly improve~\cite{Genkin2026v1}. The asterisk on $42^*$ indicates exactness (Theorem~\ref{thm:n77}; prior:~\cite{Genkin2026v1}).}
 \label{tab:t1imp}
 \end{table}
 
@@ -375,71 +409,76 @@ $n$ & $2\binom{n}{2}^2/n$ & Lower bound & \cite[Table~4]{AM2026} UB & Our UB & S
 \label{tab:t4}
 \end{table}
 
-\section{Exact Values, Lower Bounds, and \texorpdfstring{$5\times 7$}{5x7} Structure for \texorpdfstring{$N(a,b)$}{N(a,b)} (Problem 3)}\label{sec:table3}
+\section{Exact Values, Lower Bounds, and \texorpdfstring{$5\times 7$}{5x7} Structure for \texorpdfstring{$N(a,b)$}{N(a,b)}}\label{sec:table3}
+
+In this section we record our independent Lean-verified constructions for $N(a,b)$ alongside the prior results of Genkin~\cite{Genkin2026v1,Genkin2026v2,Genkin2026v3}, Lyons~\cite{Lyons2026}, and FlareZ123~\cite{FlareZ123}, and present our structural obstructions for $5\times 7$.
 
 \subsection{Closed-Form Proof of \texorpdfstring{$N(7,7)=42$}{N(7,7)=42} via the Fano Plane and \texorpdfstring{$F_{21}$}{F21}}
 
-\begin{theorem}\label{thm:n77}
-$N(7,7) = 42$.
+The following theorem was first proved by Genkin~v1~\cite[Theorem~3.1]{Genkin2026v1} by essentially the same Fano/$F_{21}$ packing construction; we include our independent proof here as the basis for our Lean~4 formalization (\texttt{BoxFree.NGrid\_7\_7\_eq\_42} in \texttt{BoxFree.Table3}).
+
+\begin{theorem}[Independent Lean-verified proof; prior:~\cite{Genkin2026v1}]\label{thm:n77}
+We have $N(7,7) = 42$.
 \end{theorem}
 
 \begin{proof}
-The upper bound $N(7,7) \le 42$ is~\cite[Table~3]{AM2026} (from $\rho(7,7)=21$ and~\eqref{eq:layer}).
+The upper bound $N(7,7) \le 42$ follows from $\rho(7,7)=21$ and~\eqref{eq:layer} (also in~\cite[Table~3]{AM2026}).
 For the matching construction, index rows and columns by $\Z/7\Z$ and let $M(x,y) = \mathbf{1}[y-x \in \{1,2,4\}]$ be the Fano $(7,3,1)$ incidence matrix. Because every two distinct rows of $M$ share exactly one $1$-column and exactly two $0$-columns, $M$ contains no $1$-colored monochromatic rectangle and exactly $21$ $0$-colored rectangles---one for each row pair $\{x_1,x_2\}$, occupying its unique common $0$-column pair $C(x_1,x_2)$.
 
 Let $F_{21} = \{\sigma_{a,b} : y \mapsto a y + b \pmod 7 \mid a \in \{1,2,4\},\, b \in \Z/7\Z\}$ be the Frobenius group of order $21$. Define $42$ layers on $[7]\times[7]$ by taking $M(x,\sigma_{a,b}(y))$ for all $21$ elements $\sigma_{a,b}\in F_{21}$ together with their $21$ color complements $1 - M(x,\sigma_{a,b}(y))$.
-The first $21$ layers contain only $0$-rectangles and the last $21$ contain only $1$-rectangles, so no monochromatic box can span both halves. Within the first half, a $0$-rectangle at $\{x_1,x_2\}\times\{y_1,y_2\}$ in layer $\sigma$ satisfies $\{\sigma(y_1),\sigma(y_2)\} = C(x_1,x_2)$. Because $-1 \equiv 6 \notin \{1,2,4\}$ in $\Z/7\Z$, $F_{21}$ acts \emph{sharply transitively} on unordered pairs of $\Z/7\Z$: if $\{\sigma_{a_1,b_1}(y_1),\sigma_{a_1,b_1}(y_2)\} = \{\sigma_{a_2,b_2}(y_1),\sigma_{a_2,b_2}(y_2)\}$, then $(a_1,b_1)=(a_2,b_2)$. Thus every one of the $441$ blue slots (and by complementation every one of the $441$ red slots) is used exactly once, giving a box-free coloring of $[7]\times[7]\times[42]$.
+The first $21$ layers contain only $0$-rectangles and the last $21$ contain only $1$-rectangles, so no monochromatic box can span both halves. Within the first half, a $0$-rectangle at $\{x_1,x_2\}\times\{y_1,y_2\}$ in layer $\sigma$ satisfies $\{\sigma(y_1),\sigma(y_2)\} = C(x_1,x_2)$. Because $-1 \equiv 6 \notin \{1,2,4\}$ in $\Z/7\Z$, the group $F_{21}$ acts sharply transitively on unordered pairs of $\Z/7\Z$: if $\{\sigma_{a_1,b_1}(y_1),\sigma_{a_1,b_1}(y_2)\} = \{\sigma_{a_2,b_2}(y_1),\sigma_{a_2,b_2}(y_2)\}$, then $(a_1,b_1)=(a_2,b_2)$. Thus every one of the $441$ blue slots (and by complementation every one of the $441$ red slots) is used exactly once, giving a box-free coloring of $[7]\times[7]\times[42]$.
 \end{proof}
 
-\subsection{Exact \texorpdfstring{$N(3,8)=N(4,8)=84$}{N(3,8)=N(4,8)=84} and New Lower Bounds for \texorpdfstring{\cite[Table~3]{AM2026}}{Alm--Miller Table 3}}
+\subsection{Lean-Verified Grids for \texorpdfstring{\cite[Table~3]{AM2026}}{Alm--Miller Table 3} and Comparison with Prior Work}
 
-Using a slot-weighted focused tabu and simulated-annealing solver, we constructed box-free 2-colorings attaining exactness for $(3,8)$ and $(4,8)$ (note that $N(3,8)\ge 84$ also follows by restricting $4\times 8\times 84$, though we provide an explicit $3\times 8\times 84$ witness as well) and new lower bounds for five further open entries of~\cite[Table~3]{AM2026}, summarized in Table~\ref{tab:t3}. All six computational 3D grids, together with our $16\times 16\times 18$ extension of~\eqref{eq:cube16}, are kernel-verified in Lean~4 (\texttt{BoxFree.Table3}) using sound column-bitmask collision checking $w \mathbin{\&} (w-1) = 0$ (no \texttt{native\_decide}), while $7\times 7\times 42$ is proved algebraically by Theorem~\ref{thm:n77}.
+Using a slot-weighted focused tabu and simulated-annealing search, we constructed independent box-free $2$-colorings attaining exactness for $(3,8)$ and $(4,8)$ (prior: Genkin~v1~\cite[Theorem~6.2]{Genkin2026v1}, who proved $N(3,b)=N(4,b)=L(3,b)$ for $8\le b\le 12$ and in~\cite[Remark~6.3]{Genkin2026v3} proved $N(3,b)=N(4,b)$ for all $b$) together with explicit lower-bound witnesses for five further entries of~\cite[Table~3]{AM2026}. All six computational $3\mathrm{D}$ grids, as well as the $[16]\times[16]\times[18]$ extension of~\eqref{eq:cube16}, are kernel-verified in Lean~4 (\texttt{BoxFree.Table3}) using sound column-bitmask collision checking $w \mathbin{\&} (w-1) = 0$. As summarized in Table~\ref{tab:t3}, all five computational lower bounds were superseded prior to our Version~1 by Genkin~v1--v3~\cite{Genkin2026v1,Genkin2026v2,Genkin2026v3}, Lyons~\cite{Lyons2026}, and FlareZ123~\cite{FlareZ123}.
 
 \begin{theorem}\label{thm:table3}
-We have the exact values
+In $\N\cup\{\infty\}$, we have the Lean-verified exact values (prior:~\cite{Genkin2026v1})
 \[
   N(3,8) = 84, \qquad N(4,8) = 84, \qquad N(7,7) = 42,
 \]
-and the new lower bounds (pairing with the layer upper bounds of~\cite[Table~3]{AM2026}, also re-verified in Lean~4)
+and our independent Lean-verified bounds (with upper bounds re-verified from~\eqref{eq:layer})
 \begin{gather*}
   48 \le N(6,7) \le 52, \qquad 43 \le N(6,8) \le 46, \qquad 43 \le N(5,8) \le 46,\\
   26 \le N(7,8) \le 39, \qquad 21 \le N(8,8) \le 39.
 \end{gather*}
-Moreover, the box-free $[16]\times[16]\times[18]$ extension of Remark~\ref{rem:cube16} yields $N(a,b) \ge 18$ for all $a,b \le 16$.
+Moreover, for all $1 \le a,b \le 16$, the grid $[a]\times[b]\times[18]$ admits a box-free $2$-coloring (by restricting the $[16]\times[16]\times[18]$ extension of Remark~\ref{rem:cube16}), so $N(a,b) \ge 18$ in $\N\cup\{\infty\}$.
 \end{theorem}
 
 \begin{table}[ht]
 \centering
-\small
-\begin{tabular}{@{}l|cccc@{}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l|ccccc@{}}
 \toprule
-Grid $[a]\times[b]$ & Exact $\rho(a,b)$ & Layer UB $L(a,b)$ & Verified LB & Slot occupancy \\
+Grid $[a]\times[b]$ & \shortstack{Exact\\$\rho(a,b)$} & \shortstack{Layer UB\\$L(a,b)$} & \shortstack{Our Lean\\LB} & Best known (prior) & Our slot occupancy \\
 \midrule
-$3\times 8$ & 2  & 84 & $\mathbf{84^*}$ & $168/168$ ($100.0\%$) \\
-$4\times 8$ & 4  & 84 & $\mathbf{84^*}$ & $336/336$ ($100.0\%$) \\
-$5\times 7$ & 8  & 52 & $50$~\cite{AM2026} & --- \\
-$6\times 7$ & 12 & 52 & $\mathbf{48}$ & $592/630$ ($94.0\%$) \\
-$5\times 8$ & 12 & 46 & $\mathbf{43}$ & from $6\times 8\times 43$ \\
-$6\times 8$ & 18 & 46 & $\mathbf{43}$ & $780/840$ ($92.9\%$) \\
-$7\times 7$ & 21 & 42 & $\mathbf{42^*}$ & $882/882$ ($100.0\%$, Thm.~\ref{thm:n77}) \\
-$7\times 8$ & 30 & 39 & $\mathbf{26}$ & $858/1176$ ($73.0\%$) \\
-$8\times 8$ & 40 & 39 & $\mathbf{21}$ & $1006/1568$ ($64.2\%$) \\
+$3\times 8$ & 2  & 84 & $\mathbf{84^*}$ & $84^*$~\cite{Genkin2026v1} & $168/168$ ($100.0\%$) \\
+$4\times 8$ & 4  & 84 & $\mathbf{84^*}$ & $84^*$~\cite{Genkin2026v1} & $336/336$ ($100.0\%$) \\
+$5\times 7$ & 8  & 52 & $50$~\cite{AM2026} & $52^*$~\cite{Genkin2026v2} & --- \\
+$6\times 7$ & 12 & 52 & $\mathbf{48}$ & $52^*$~\cite{Lyons2026,Genkin2026v3} ($50$ in~\cite{Genkin2026v1}) & $592/630$ ($94.0\%$) \\
+$5\times 8$ & 12 & 46 & $\mathbf{43}$ & $46^*$~\cite{FlareZ123,Genkin2026v3} ($42$ in~\cite{Genkin2026v1}) & from $6\times 8\times 43$ \\
+$6\times 8$ & 18 & 46 & $\mathbf{43}$ & $46^*$~\cite{FlareZ123,Genkin2026v3} ($42$ in~\cite{Genkin2026v1}) & $780/840$ ($92.9\%$) \\
+$7\times 7$ & 21 & 42 & $\mathbf{42^*}$ & $42^*$~\cite{Genkin2026v1} & $882/882$ ($100.0\%$, Thm.~\ref{thm:n77}) \\
+$7\times 8$ & 30 & 39 & $\mathbf{26}$ & $30$~\cite{FlareZ123,Genkin2026v3} ($28$ in~\cite{Genkin2026v1}) & $858/1176$ ($73.0\%$) \\
+$8\times 8$ & 40 & 39 & $\mathbf{21}$ & $30$~\cite{FlareZ123,Genkin2026v3} ($21$ in~\cite{Genkin2026v1}) & $1006/1568$ ($64.2\%$) \\
 \bottomrule
-\end{tabular}
-\caption{Summary of new exact values ($^*$) and lower bounds for~\cite[Table~3]{AM2026}. Every bold entry (and every upper bound $L(a,b)$) is kernel-verified in Lean~4 (\texttt{BoxFree.Table3}, \texttt{BoxFree.ParityBound}).}
+\end{tabular*}
+\caption{Summary of our independent Lean-verified bounds for~\cite[Table~3]{AM2026} alongside prior best known values/bounds from~\cite{Genkin2026v1,Genkin2026v2,Genkin2026v3,Lyons2026,FlareZ123}. Every bold entry (and every upper bound $L(a,b)$) is kernel-verified in Lean~4 (\texttt{BoxFree.Table3}, \texttt{BoxFree.ParityBound}, \texttt{BoxFree.Grid5x7}); asterisks mark exact values.}
 \label{tab:t3}
 \end{table}
 
-\subsection{Structural Obstructions for \texorpdfstring{$5\times 7$ ($50 \le N(5,7) \le 52$)}{5x7 (50 <= N(5,7) <= 52)}}
+\subsection{Structural Obstructions for \texorpdfstring{$5\times 7$}{5x7}}
 
-The pair $(5,7)$ is highlighted in~\cite[Section~6 and Problem~3]{AM2026} as the smallest candidate where the layer bound $L(5,7)=52$ might fail. We establish three clean structural constraints on any $5\times 7\times c$ coloring near $c=52$.
+Alm and Miller~\cite[Section~6 and Problem~3]{AM2026} highlighted $(5,7)$ as the smallest candidate where the layer bound $L(5,7)=52$ might fail. Genkin~v2~\cite[Theorem~5.1(1)]{Genkin2026v2} subsequently settled the value as $N(5,7)=52$, and later work~\cite{FlareZ123,incrediblecrab2026,Genkin2026v3} showed that the layer bound instead fails at $(5,9)$ and at $(3,17),(3,18)$. We establish three structural constraints on any $5\times 7\times c$ coloring near $c=52$; as noted below, they illuminate the exact symmetry structure of Genkin's $52$-layer packing.
 
 \begin{theorem}\label{thm:5x7}
-Let $f$ be a 2-coloring of $[5]\times[7]$.
+Let $f$ be a $2$-coloring of $[5]\times[7]$.
 \begin{enumerate}[nosep]
   \item \textbf{Column-weight dichotomy:} If $\mathrm{rectCount}(f) \le 9$, then every column of $f$ has weight $2$ or $3$.
   \item \textbf{Odd color split of minimal layers:} If $\mathrm{rectCount}(f) = 8$ and $k$ denotes the number of weight-$3$ columns of $f$, then $2 \le k \le 5$, the number of $1$-colored rectangles is $2k - 3$, and the number of $0$-colored rectangles is $11 - 2k$. In particular, the color split is always odd: $(R_1, R_0) \in \{(1,7),(3,5),(5,3),(7,1)\}$.
-  \item \textbf{Axis-preserving automorphism obstruction:} Every column-constant $5\times 7$ layer has at least $90$ monochromatic rectangles, and every row-constant $5\times 7$ layer has at least $84$. Consequently, in any box-free coloring of $[5]\times[7]\times[c]$ with $c \ge 44$, no layer can be row-constant or column-constant. In particular, if a box-free coloring of $[5]\times[7]\times[c]$ ($c \ge 44$) is invariant under an axis-preserving symmetry $(x,y,z)\mapsto(\pi(x),y,\tau(z))$ with $\pi$ a $5$-cycle on $[5]$ and $\tau$ a permutation of $[c]$, then $5 \mid c$ (and analogously $7 \mid c$ for $(x,y,z)\mapsto(x,\sigma(y),\tau(z))$ with $\sigma$ a $7$-cycle on $[7]$); neither symmetry can occur for $c \in \{51,52\}$.
+  \item \textbf{Axis-preserving automorphism obstruction:} Every column-constant $5\times 7$ layer has at least $90$ monochromatic rectangles, and every row-constant $5\times 7$ layer has at least $84$. Consequently, in any box-free coloring of $[5]\times[7]\times[c]$ with $c \ge 44$, no layer can be row-constant or column-constant. In particular, if a box-free coloring of $[5]\times[7]\times[c]$ with $c \ge 44$ is invariant under an axis-preserving symmetry $(x,y,z)\mapsto(\pi(x),y,\tau(z))$ with $\pi$ a $5$-cycle on $[5]$ and $\tau$ a permutation of $[c]$, then $5 \mid c$ (and analogously $7 \mid c$ for $(x,y,z)\mapsto(x,\sigma(y),\tau(z))$ with $\sigma$ a $7$-cycle on $[7]$); neither symmetry can occur for $c \in \{51,52\}$.
 \end{enumerate}
 \end{theorem}
 
@@ -452,60 +491,118 @@ Let $f$ be a 2-coloring of $[5]\times[7]$.
 If $f(\pi(x),y,\tau(z))=f(x,y,z)$ with $\pi$ a $5$-cycle, consider any $\tau$-orbit on $[c]$ of size $\ell$. If $5 \nmid \ell$, choose $m$ with $\ell m \equiv 1 \pmod 5$; then $(\pi^{\ell m}, \tau^{\ell m})$ fixes every layer $z$ in the orbit while acting as $\pi$ on rows, forcing layer~$z$ to be column-constant, a contradiction. Hence every $\tau$-orbit has size divisible by $5$, so $5 \mid c$. The identical argument for a $7$-cycle $\sigma$ on columns gives $7 \mid c$. Neither $5$ nor $7$ divides $51$ or $52$.
 \end{proof}
 
+\begin{remark}[Compatibility with Genkin's {$[5]\times[7]\times[52]$} construction]
+Genkin~v2~\cite[Section~5]{Genkin2026v2} constructs a box-free $[5]\times[7]\times[52]$ packing using the coupled order-$3$ symmetry $h = ((0\,1\,2),\, c\mapsto 2c\bmod 7)$ acting simultaneously on rows and columns, with four $h$-fixed layers of $9$ rectangles each and $16$ orbits of size $3$ of $8$-rectangle layers ($4\cdot 9 + 48\cdot 8 = 420$). Every layer satisfies Theorem~\ref{thm:5x7}(1), every minimal layer satisfies Theorem~\ref{thm:5x7}(2), and using an order-$3$ coupled action avoids both the $5$-cycle and $7$-cycle axis-preserving obstructions of Theorem~\ref{thm:5x7}(3).
+\end{remark}
+
 \section{Formal Verification and Reproducibility}\label{sec:lean}
 
-Every new theorem, infinite family, asymptotic limit, and concrete 2D/3D witness in this paper is formally verified in Lean~4 (v4.34.1) with Mathlib~\cite{deMoura2021} across nine modules compiled with \texttt{autoImplicit = false} and \texttt{lake build {-}-wfail} (zero \texttt{sorry}, zero \texttt{native\_decide}, and kernel-enforced standard axioms only):
-\begin{itemize}[nosep]
-  \item \texttt{BoxFree.Basic}: core definitions and~\cite[Lemmas~4.1 and~7.6]{AM2026};
-  \item \texttt{BoxFree.Cube16}: Theorem~\ref{thm:cube16} ($m(16)=0$, $2048$ ones) and Proposition~\ref{prop:paley11} (Paley $[11]^3$);
-  \item \texttt{BoxFree.Asymptotics}: Theorems~\ref{thm:lim3d} and~\ref{thm:lim2d} (finite bounds and exact limits $1/128$ and $1/8$);
-  \item \texttt{BoxFree.ParityBound}: Theorem~\ref{thm:parity}, Corollary~\ref{cor:m21} ($m(21)\ge 1050$), all 18 new upper bounds of Table~\ref{tab:t1imp}, the lower bounds of Table~\ref{tab:t4}, and the five upper bounds of Theorem~\ref{thm:table3};
-  \item \texttt{BoxFree.HadamardRho}: Theorems~\ref{thm:hadamard} and~\ref{thm:conference} over \texttt{GaloisField p k} (including the explicit count for~$A$), Sylvester $15\times 15$, and exact diagonal values up to $\rho(31,31)=22785$;
-  \item \texttt{BoxFree.Table3}: Theorem~\ref{thm:n77} (Fano/$F_{21}$ proof of $N(7,7)=42$), Theorem~\ref{thm:table3} (including \texttt{grid16x16x18\_isBoxFree} giving $N(a,b)\ge 18$), and \texttt{mCube\_17\_le\_220} ($m(17)\le 220$);
-  \item \texttt{BoxFree.Grid5x7}: Theorem~\ref{thm:5x7} (including exact $\rho(5,7)=8$, canonical per-color rectangle bridge, and the formal orbit-divisibility theorems $5\mid c$ and $7\mid c$);
-  \item \texttt{BoxFree.ExactRhoTable}: kernel verification of all 32 annealing-witness entries of Table~\ref{tab:rho12} (joining $(9,9)$ and $(11,11)$ in \texttt{HadamardRho} to complete all 34 new pairs), $\rho(14,14)=672$, the empirical upper bounds of Table~\ref{tab:t4}, and $1344$ rectangles per layer of~\eqref{eq:cube16};
-  \item \texttt{BoxFree.AxiomAudit}: compile-time \texttt{\#guard\_msgs in \#print axioms} audit enforcing that every headline theorem depends solely on \texttt{[propext, Classical.choice, Quot.sound]} (or a subset thereof).
-\end{itemize}
-Only the SAT frozen-core non-extendability checks of Remark~\ref{rem:cube16} (reproducible via \texttt{scripts/\allowbreak sat\_shell17.py}) and the 18 remaining previously published entries of~\cite[Table~2]{AM2026} ($3\le a\le b\le 8$) lie outside the Lean formalization.
-All Lean sources, raw 2D/3D certificate files, the SAT CNF generator, and an independent zero-dependency Python verifier (\texttt{verify\_boxes.py}, checking all pinned witnesses and Lean-literal bit-identity) are publicly available at
+Every theorem, infinite family, asymptotic limit, and concrete $2\mathrm{D}$/$3\mathrm{D}$ witness file in this repository ($40/40$ in \texttt{certs/rho2d/} and $9/9$ in \texttt{certs/grids3d/}) is formally verified in Lean~4 (v4.34.1) with Mathlib~\cite{deMoura2021} across nine modules compiled with \texttt{autoImplicit = false}, \texttt{warningAsError = true}, and \texttt{lake build BoxFree {-}-wfail}, plus full kernel replay via \texttt{lake env leanchecker {-}-fresh BoxFree.AxiomAudit} (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only). Table~\ref{tab:leanmap} lists the exact correspondence between manuscript statements and Lean declarations.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.257\linewidth}l>{\raggedright\arraybackslash}p{.49\linewidth}@{}}
+\toprule
+Manuscript result & Lean module & Key verified declarations \\
+\midrule
+Eq.~\eqref{eq:layer}, $N(a,b)\in\N\cup\{\infty\}$ & \texttt{BoxFree.Basic} & \texttt{layer\_bound\_of\_isBoxFree}, \texttt{layer\_box\_bound}, \texttt{NGrid\_le\_layer\_bound}, \texttt{NGrid\_eq\_top\_of\_rho\_eq\_zero} \\
+Thm.~\ref{thm:cube16} ($m(n)=0$, $n\le 16$) & \texttt{BoxFree.Cube16} & \texttt{cube16\_isBoxFree}, \texttt{mCube\_eq\_zero\_of\_le\_16}, \\
+Prop.~\ref{prop:paley11} (Paley $[11]^3$) & & \texttt{cube16\_ones\_eq}, \texttt{paley11\_isBoxFree} \\
+Rem.~\ref{rem:cube16} ($16{\times}16{\times}18$, $m(17){\le}220$) & \texttt{BoxFree.Table3} & \texttt{grid16x16x18\_isBoxFree}, \texttt{grid16x16x18\_extends\_cube16}, \texttt{NGrid\_ge\_18\_of\_le\_16}, \texttt{grid17x17x17\_boxCount\_eq\_220}, \texttt{grid17x17x17\_extends\_cube16}, \texttt{mCube\_17\_le\_220} \\
+Thms.~\ref{thm:lim3d}--\ref{thm:lim2d} (limits) & \texttt{BoxFree.Asymptotics} & \texttt{mCube\_finite\_lower\_bound}, \texttt{tendsto\_mCube\_density}, \texttt{rho\_finite\_lower\_bound}, \texttt{tendsto\_rho\_density} \\
+Thm.~\ref{thm:parity}, Cor.~\ref{cor:m21}, Table~\ref{tab:t1imp} & \texttt{BoxFree.ParityBound} & \texttt{parity\_sharpened\_bound\_int}, \texttt{rho\_4m\_add\_1\_ge}, \texttt{mCube\_21\_ge\_1050}, all $18$ \texttt{N\_a\_b\_le\_L} theorems \\
+Thms.~\ref{thm:hadamard}--\ref{thm:conference} (families) & \texttt{BoxFree.HadamardRho} & \texttt{rho\_prime\_pow\_4m\_sub\_1}, \texttt{rho\_prime\_pow\_4m\_add\_1}, \texttt{rectCount\_conferenceMatrix\_any}, \texttt{rho\_4m\_add\_1\_eq\_of\_srg\_any} \\
+Tables~\ref{tab:rho12} and~\ref{tab:t4} (40/40 files) & \texttt{BoxFree.ExactRhoTable} & all $32$ \texttt{rho\_a\_b\_eq}, \texttt{rho\_14\_14\_eq}, $4$ \texttt{rho\_n\_n\_le}, \texttt{rho\_\{9\_9,13\_13,17\_17\}\_witness\_rectCount}, \texttt{cube16\_layer\_rectCount} \\
+Thms.~\ref{thm:n77}--\ref{thm:table3} (Table~\ref{tab:t3}) & \texttt{BoxFree.Table3} & \texttt{NGrid\_7\_7\_eq\_42}, \texttt{NGrid\_3\_8\_eq\_84}, \texttt{NGrid\_4\_8\_eq\_84}, \texttt{grid\{6x7x48,6x8x43,\allowbreak{}5x8x43,7x8x26,8x8x21\}\_isBoxFree} \\
+Thm.~\ref{thm:5x7} ($5\times 7$ structure) & \texttt{BoxFree.Grid5x7} & \texttt{rho\_5\_7\_eq}, \texttt{NGrid\_5\_7\_le\_52}, \texttt{grid5x7\_colWt\_two\_or\_three}, \texttt{grid5x7\_minimal\_color\_split}, \texttt{grid5x7\_row\_5cycle\_dvd}, \texttt{grid5x7\_col\_7cycle\_dvd} \\
+Exhaustive guards & \texttt{BoxFree.AxiomAudit} & \texttt{rfl} unfolds, \texttt{@} signature guards, and \texttt{\#guard\_msgs} on all entries \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between manuscript claims and kernel-verified Lean~4 declarations. All $40$ raw $2\mathrm{D}$ files in \texttt{certs/rho2d/} and all $9$ raw $3\mathrm{D}$ files in \texttt{certs/grids3d/} (including \texttt{cert\_7x7x42.txt} versus \texttt{fano42Coloring} and the $[16]^3$ core restrictions) are checked bit-for-bit against Lean by \texttt{verify\_boxes.py}.}
+\label{tab:leanmap}
+\end{table}
+
+Only the three reported frozen-core SAT non-extendability observations of Remark~\ref{rem:cube16} (CNF generator in \texttt{scripts/sat\_shell17.py}) and the remaining $18$ previously published entries of~\cite[Table~2]{AM2026} ($3\le a\le b\le 8$, excluding $\rho(5,5)=2$, $\rho(5,7)=8$, and $\rho(7,7)=21$, which are also formally proved in Lean) lie outside the Lean formalization.
+All Lean sources, raw $2\mathrm{D}$/$3\mathrm{D}$ certificate files, the SAT CNF generator, and the standalone zero-dependency Python verifier (\texttt{verify\_boxes.py}, checked under \texttt{python3 -BO}) are publicly archived at
 \begin{center}
   \url{https://github.com/king-tero/box-free-grid-colorings}.
 \end{center}
 
 \section*{AI Assistance Disclosure}
-Antigravity / Gemini was used for mathematical exploration, algorithm implementation, proof drafting, Lean~4 formalization, and manuscript preparation. All new theorems and formal bounds are verified by the Lean~4 kernel (\texttt{lake build {-}-wfail} with kernel-enforced axiom auditing), and every finite algebraic and computational witness is additionally re-checked by a standalone zero-dependency Python checker. The author takes full responsibility for the accuracy and integrity of the work.
+AI (Antigravity / Gemini) assisted with mathematical exploration, algorithm implementation, proof drafting, Lean~4 formalization, and manuscript preparation. Every new theorem, infinite family, asymptotic limit, and concrete witness file is verified by the Lean~4 kernel (\texttt{lake build BoxFree {-}-wfail} and \texttt{lake env leanchecker {-}-fresh BoxFree.AxiomAudit}) and independently re-checked by \texttt{verify\_boxes.py}. The author takes full responsibility for the accuracy and integrity of the work.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{AM2026}
 J.~F. Alm and A.~Miller,
 \emph{Constructive and computational methods for extremal and near-extremal box colorings},
-arXiv:2611.19635v1 [math.CO], November 2026.
+\href{https://arxiv.org/abs/2611.19635}{arXiv:2611.19635v1} [math.CO], November 2026.
 
 \bibitem{Biere2024}
 A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt,
 \emph{CaDiCaL 2.0},
 in \emph{Computer Aided Verification (CAV 2024)}, LNCS~14681, Springer, 2024, pp.~133--152.
+\printdoi{10.1007/978-3-031-65627-9_7}.
 
 \bibitem{CFP2011}
 J.~Cooper, S.~Fenner, and S.~Purewal,
 \emph{Monochromatic boxes in colored grids},
 SIAM J.\ Discrete Math.\ \textbf{25} (2011), no.~3, 1054--1068.
+\printdoi{10.1137/080740702}.
 
 \bibitem{deMoura2021}
 L.~de~Moura and S.~Ullrich,
 \emph{The Lean~4 theorem prover and programming language},
 in \emph{Automated Deduction -- CADE 28}, LNCS~12699, Springer, 2021, pp.~625--635.
+\printdoi{10.1007/978-3-030-79876-5_37}.
 
 \bibitem{FGGP2010}
 S.~Fenner, W.~Gasarch, C.~Glover, and S.~Purewal,
 \emph{Rectangle free coloring of grids},
-arXiv:1005.3750, 2010.
+\href{https://arxiv.org/abs/1005.3750}{arXiv:1005.3750}, 2010 (revised 2012).
+
+\bibitem{FlareZ123}
+{\raggedright FlareZ123,
+\emph{sniper}, GitHub repository, folders \texttt{problems/box-layer-bound-failure} and \texttt{problems/box-layer-bound-sharpness}, 2--4 December 2026,
+\url{https://github.com/FlareZ123/sniper/tree/03e521a6c4/problems} (as verified in~\cite{Genkin2026v3}).\par}
+
+\bibitem{Genkin2026v1}
+V.~Genkin,
+\emph{Box-free colorings of three-dimensional grids: an 11-cube, a Fano construction and new values of $N(a,b)$},
+Version~1, 20 November 2026, Zenodo.
+\printdoi{10.5281/zenodo.24397815}.
+
+\bibitem{Genkin2026v2}
+V.~Genkin,
+\emph{Box-free colorings of three-dimensional grids: an 11-cube, a Fano construction and new values of $N(a,b)$},
+Version~2, 23 November 2026, Zenodo.
+\printdoi{10.5281/zenodo.24457907}.
+
+\bibitem{Genkin2026v3}
+V.~Genkin,
+\emph{Box-free colorings of three-dimensional grids: an 11-cube, a Fano construction and new values of $N(a,b)$},
+Version~3, 7 December 2026, Zenodo (all versions: \printdoi{10.5281/zenodo.24397814}).
+\printdoi{10.5281/zenodo.24928303}.
+
+\bibitem{incrediblecrab2026}
+{\raggedright incrediblecrab,
+\emph{armchair-mathematics}, GitHub repository, folder \texttt{results/arxiv-sweeps/kill/243}, 1 December 2026,
+\url{https://github.com/incrediblecrab/armchair-mathematics/tree/023f1bd85c/results/arxiv-sweeps/kill/243} (as cited in~\cite{Genkin2026v3}).\par}
 
 \bibitem{Lovasz2012}
-L.~Lovász,
+L.~Lov\'asz,
 \emph{Large Networks and Graph Limits},
 AMS Colloquium Publications, vol.~60, American Mathematical Society, 2012.
+\printdoi{10.1090/coll/060}.
+
+\bibitem{Lyons2026}
+C.~Lyons,
+\emph{formal-math-lab: box-free 2-colorings of $[6]\times[7]\times[n]$ and $[5]\times[8]\times[n]$} (Lean~4 formalizations),
+GitHub repository, 2026,
+\url{https://github.com/Cameron-Lyons/formal-math-lab/tree/a20173b3a5/combinatorics/box-free} (as verified in~\cite{Genkin2026v3}).
 
 \bibitem{OEIS}
 OEIS Foundation Inc.,
@@ -516,6 +613,7 @@ sequences \texttt{A399620} and \texttt{A399621}, \url{https://oeis.org}.
 J.~H. van~Lint and R.~M. Wilson,
 \emph{A Course in Combinatorics}, 2nd ed.,
 Cambridge University Press, 2001.
+\printdoi{10.1017/CBO9780511987045}.
 
 \end{thebibliography}
 

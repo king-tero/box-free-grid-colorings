@@ -1,4 +1,5 @@
 import BoxFree.ParityBound
+import Mathlib.GroupTheory.Perm.Basic
 
 /-!
 # Structural Classification of `5 × 7` Layers (Alm & Miller Problem 3)
@@ -102,6 +103,17 @@ theorem grid5x7Min_rectCount : rectCount grid5x7Min = 8 := by decide
 
 theorem rho_5_7_eq : rho 5 7 = 8 :=
   le_antisymm (le_trans (rho_le grid5x7Min) (le_of_eq grid5x7Min_rectCount)) rho_5_7_ge
+
+theorem N_5_7_le_52 {c : ℕ} (f : Coloring3D 5 7 c) (hf : IsBoxFree f) : c ≤ 52 := by
+  have hb := layer_bound_of_isBoxFree f hf
+  have hr := rho_5_7_ge
+  have h1 : 2 * (5 : ℕ).choose 2 * (7 : ℕ).choose 2 = 420 := by decide
+  rw [h1] at hb
+  have h2 : c * 8 ≤ c * rho 5 7 := Nat.mul_le_mul_left c hr
+  omega
+
+theorem NGrid_5_7_le_52 : NGrid 5 7 ≤ 52 :=
+  NGrid_le_of_all_le (fun f hf => N_5_7_le_52 f hf)
 
 /-- **Theorem 1 (Column-Weight Dichotomy)**:
 Every `5 × 7` coloring with `rectCount f ≤ 9` has every column of weight `2` or `3`. -/

@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.ENat.Lattice
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Lift
 
 /-!
 # Core Definitions for Box-Free 2-Colorings of Grids
@@ -298,5 +303,56 @@ theorem layer_bound_of_isBoxFree {a b c : ℕ} (f : Coloring3D a b c) (hf : IsBo
   have h := layer_box_bound f
   rw [(isBoxFree_iff_boxCount_eq_zero f).mp hf, zero_add] at h
   exact h
+
+/-- Supremum height `N(a, b) ∈ ℕ ∪ {∞}` of a box-free 2-coloring of `[a] × [b] × [c]`.
+Equals `⊤` whenever `ρ(a, b) = 0` (since a rectangle-free layer may be repeated indefinitely). -/
+noncomputable def NGrid (a b : ℕ) : ENat :=
+  ⨆ (c : ℕ) (_ : ∃ f : Coloring3D a b c, IsBoxFree f), (c : ENat)
+
+/-- If `[a] × [b] × [c]` admits a box-free 2-coloring, then `c ≤ N(a, b)`. -/
+theorem le_NGrid_of_isBoxFree {a b c : ℕ} (f : Coloring3D a b c) (hf : IsBoxFree f) :
+    (c : ENat) ≤ NGrid a b := by
+  unfold NGrid
+  exact le_iSup₂_of_le c ⟨f, hf⟩ le_rfl
+
+/-- If every box-free 2-coloring of `[a] × [b] × [c]` satisfies `c ≤ L`, then `N(a, b) ≤ L`. -/
+theorem NGrid_le_of_all_le {a b L : ℕ}
+    (h : ∀ {c : ℕ} (f : Coloring3D a b c), IsBoxFree f → c ≤ L) :
+    NGrid a b ≤ (L : ENat) := by
+  unfold NGrid
+  refine iSup₂_le (fun c hc => ?_)
+  rcases hc with ⟨f, hf⟩
+  exact Nat.cast_le.mpr (h f hf)
+
+/-- Alm & Miller Lemma 4.1 in `ENat`: whenever `ρ(a, b) > 0`,
+`N(a, b) ≤ ⌊2 * C(a, 2) * C(b, 2) / ρ(a, b)⌋`. -/
+theorem NGrid_le_layer_bound {a b : ℕ} (hrho : 0 < rho a b) :
+    NGrid a b ≤ ((2 * a.choose 2 * b.choose 2 / rho a b : ℕ) : ENat) := by
+  refine NGrid_le_of_all_le (fun f hf => ?_)
+  have hb := layer_bound_of_isBoxFree f hf
+  exact (Nat.le_div_iff_mul_le hrho).mpr hb
+
+/-- Whenever `ρ(a, b) = 0`, repeating a rectangle-free `a × b` layer produces box-free
+colorings of arbitrary height, so `N(a, b) = ∞`. -/
+theorem NGrid_eq_top_of_rho_eq_zero {a b : ℕ} (hrho : rho a b = 0) :
+    NGrid a b = ⊤ := by
+  rcases exists_coloring2D_rectCount_eq_rho a b with ⟨g, hg⟩
+  rw [hrho] at hg
+  have hnoRect : ∀ x₁ x₂ y₁ y₂, ¬ IsMonoRect g x₁ x₂ y₁ y₂ := by
+    intro x₁ x₂ y₁ y₂ hr
+    have hmem : ((x₁, x₂), (y₁, y₂)) ∈ (orderedPairs a ×ˢ orderedPairs b).filter
+        (fun q => IsMonoRect g q.1.1 q.1.2 q.2.1 q.2.2) := by
+      simp [orderedPairs, hr, hr.1, hr.2.1]
+    have hpos : 0 < rectCount g := Finset.card_pos.mpr ⟨_, hmem⟩
+    omega
+  rw [eq_top_iff]
+  refine le_of_forall_lt (fun x hx => ?_)
+  lift x to ℕ using ne_top_of_lt hx
+  have hbf : IsBoxFree (fun (i : Fin a) (j : Fin b) (_ : Fin (x + 1)) => g i j) := by
+    intro x₁ x₂ y₁ y₂ z₁ z₂ hbox
+    rcases hbox with ⟨hx1, hy1, _, _, h12, _, h21, _, h22, _⟩
+    exact hnoRect x₁ x₂ y₁ y₂ ⟨hx1, hy1, h12, h21, h22⟩
+  have hle := le_NGrid_of_isBoxFree _ hbf
+  exact lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self x) hle
 
 end BoxFree

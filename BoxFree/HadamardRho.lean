@@ -1,5 +1,6 @@
 import BoxFree.ParityBound
 import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Two Infinite Exact Families for `ρ(n, n)` (Alm & Miller Problem 4)
@@ -587,7 +588,7 @@ theorem rectCount_conferenceMatrix (m : ℕ) (hm : 1 ≤ m)
   rw [hPcross, hPsq, hPm1]
   zify [hm]; ring
 
-/-- **Main Conference-Graph Theorem**: Let `adj` be any `srg(4m + 1, 2m, m - 1, m)` graph
+/-- **Main Conference-Graph Theorem (`|D| = 2m`)**: Let `adj` be any `srg(4m + 1, 2m, m - 1, m)` graph
 and `D` be any subset of `2m` vertices. Then `ρ(4m + 1, 4m + 1) = 2m²(m - 1)(4m + 1) + 2m²`. -/
 theorem rho_4m_add_1_eq_of_srg (m : ℕ) (hm : 1 ≤ m)
     (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool)
@@ -603,6 +604,289 @@ theorem rho_4m_add_1_eq_of_srg (m : ℕ) (hm : 1 ≤ m)
     rho (4 * m + 1) (4 * m + 1) = 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 :=
   le_antisymm
     (le_trans (rho_le _) (le_of_eq (rectCount_conferenceMatrix m hm adj hsym hirr hreg hlam hmu D hD)))
+    (rho_4m_add_1_ge m)
+
+/-- Complementing both colors of a 2D coloring preserves its exact monochromatic rectangle count. -/
+theorem rectCount_not {a b : ℕ} (f : Coloring2D a b) :
+    rectCount (fun i j => !(f i j)) = rectCount f := by
+  unfold rectCount
+  congr 1
+  apply Finset.filter_congr
+  intro q _
+  simp [IsMonoRect]
+
+/-- The complement of any conference graph `srg(4m + 1, 2m, m - 1, m)` has the exact same
+strongly regular parameters `srg(4m + 1, 2m, m - 1, m)` (no self-complementarity is needed). -/
+lemma srg_compl (m : ℕ) (hm : 1 ≤ m)
+    (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool)
+    (hsym : ∀ u v, adj u v = adj v u)
+    (hirr : ∀ u, adj u u = false)
+    (hreg : ∀ u, (Finset.univ.filter (fun v => adj u v = true)).card = 2 * m)
+    (hlam : ∀ u v, u ≠ v → adj u v = true →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m - 1)
+    (hmu : ∀ u v, u ≠ v → adj u v = false →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m) :
+    let adj' : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool := fun u v => if u = v then false else !(adj u v)
+    (∀ u v, adj' u v = adj' v u) ∧
+    (∀ u, adj' u u = false) ∧
+    (∀ u, (Finset.univ.filter (fun v => adj' u v = true)).card = 2 * m) ∧
+    (∀ u v, u ≠ v → adj' u v = true →
+      (Finset.univ.filter (fun w => adj' u w = true ∧ adj' v w = true)).card = m - 1) ∧
+    (∀ u v, u ≠ v → adj' u v = false →
+      (Finset.univ.filter (fun w => adj' u w = true ∧ adj' v w = true)).card = m) := by
+  intro adj'
+  have hsym' : ∀ u v, adj' u v = adj' v u := by
+    intro u v
+    by_cases h : u = v
+    · simp [adj', h]
+    · simp [adj', h, Ne.symm h, hsym]
+  have hirr' : ∀ u, adj' u u = false := fun u => by simp [adj']
+  have hreg' : ∀ u, (Finset.univ.filter (fun v => adj' u v = true)).card = 2 * m := by
+    intro u
+    let S1 := (Finset.univ : Finset (Fin (4 * m + 1))).filter (fun v => adj u v = true)
+    let S0 := (Finset.univ : Finset (Fin (4 * m + 1))).filter (fun v => adj' u v = true)
+    have hdisj : Disjoint S1 S0 := by
+      rw [Finset.disjoint_filter]
+      intro v _ h1 h2
+      by_cases huv : u = v
+      · simp [adj', huv] at h2
+      · simp [adj', huv, h1] at h2
+    have hunion : S1 ∪ S0 = (Finset.univ : Finset (Fin (4 * m + 1))).erase u := by
+      ext v
+      simp only [S1, S0, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
+        Finset.mem_erase, adj']
+      by_cases huv : u = v
+      · subst huv; simp [hirr]
+      · cases adj u v <;> simp [huv, Ne.symm huv]
+    have hcard := congrArg Finset.card hunion
+    rw [Finset.card_union_of_disjoint hdisj, Finset.card_erase_of_mem (Finset.mem_univ u),
+      Finset.card_univ, Fintype.card_fin] at hcard
+    have hS1 : S1.card = 2 * m := hreg u
+    change S0.card = 2 * m
+    omega
+  have hcommon : ∀ u v, u ≠ v →
+      (Finset.univ.filter (fun w => adj' u w = true ∧ adj' v w = true)).card =
+      if adj u v = true then m else m - 1 := by
+    intro u v hne
+    let rest : Finset (Fin (4 * m + 1)) := (Finset.univ.erase u).erase v
+    have hrest : rest.card = 4 * m - 1 := by
+      have hv : v ∈ (Finset.univ : Finset (Fin (4 * m + 1))).erase u :=
+        Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_univ _⟩
+      rw [Finset.card_erase_of_mem hv, Finset.card_erase_of_mem (Finset.mem_univ _),
+        Finset.card_univ, Fintype.card_fin]
+      omega
+    let N11 := rest.filter (fun w => adj u w = true ∧ adj v w = true)
+    let N10 := rest.filter (fun w => adj u w = true ∧ adj v w = false)
+    let N01 := rest.filter (fun w => adj u w = false ∧ adj v w = true)
+    let N00 := rest.filter (fun w => adj u w = false ∧ adj v w = false)
+    have hN00_eq : Finset.univ.filter (fun w => adj' u w = true ∧ adj' v w = true) = N00 := by
+      ext w
+      simp only [N00, rest, Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, true_and, adj']
+      by_cases hwu : u = w
+      · subst hwu; simp
+      · by_cases hwv : v = w
+        · subst hwv; simp
+        · simp [hwu, hwv, Ne.symm hwu, Ne.symm hwv]
+    rw [hN00_eq]
+    have hpart : N11.card + N10.card + N01.card + N00.card = rest.card := by
+      have hA : (rest.filter (fun w => adj u w = true)).card = N11.card + N10.card := by
+        rw [← Finset.card_union_of_disjoint]
+        · congr 1; ext w; simp only [N11, N10, Finset.mem_union, Finset.mem_filter]
+          cases adj v w <;> simp
+        · rw [Finset.disjoint_filter]; intro w _ h1 h2; rw [h1.2] at h2; cases h2.2
+      have hB : (rest.filter (fun w => adj u w = false)).card = N01.card + N00.card := by
+        rw [← Finset.card_union_of_disjoint]
+        · congr 1; ext w; simp only [N01, N00, Finset.mem_union, Finset.mem_filter]
+          cases adj v w <;> simp
+        · rw [Finset.disjoint_filter]; intro w _ h1 h2; rw [h1.2] at h2; cases h2.2
+      have hC : (rest.filter (fun w => adj u w = true)).card +
+          (rest.filter (fun w => adj u w = false)).card = rest.card := by
+        rw [← Finset.card_union_of_disjoint]
+        · congr 1; ext w; simp only [Finset.mem_union, Finset.mem_filter]
+          cases adj u w <;> simp
+        · rw [Finset.disjoint_filter]; intro w _ h1 h2; rw [h1] at h2; cases h2
+      omega
+    have hdu : N11.card + N10.card = if adj u v = true then 2 * m - 1 else 2 * m := by
+      have hA : (rest.filter (fun w => adj u w = true)).card = N11.card + N10.card := by
+        rw [← Finset.card_union_of_disjoint]
+        · congr 1; ext w; simp only [N11, N10, Finset.mem_union, Finset.mem_filter]
+          cases adj v w <;> simp
+        · rw [Finset.disjoint_filter]; intro w _ h1 h2; rw [h1.2] at h2; cases h2.2
+      rw [← hA]
+      have hall := hreg u
+      cases had : adj u v
+      · simp only [Bool.false_eq_true, ite_false]
+        have heq : Finset.univ.filter (fun w => adj u w = true) =
+            rest.filter (fun w => adj u w = true) := by
+          ext w
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, rest, Finset.mem_erase]
+          constructor
+          · intro hw
+            have hwu : w ≠ u := by intro he; subst he; rw [hirr] at hw; cases hw
+            have hwv : w ≠ v := by intro he; subst he; rw [had] at hw; cases hw
+            exact ⟨⟨hwv, hwu, trivial⟩, hw⟩
+          · exact fun h => h.2
+        rw [← heq]; exact hall
+      · simp only [ite_true]
+        have heq : Finset.univ.filter (fun w => adj u w = true) =
+            insert v (rest.filter (fun w => adj u w = true)) := by
+          ext w
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+            rest, Finset.mem_erase]
+          constructor
+          · intro hw
+            by_cases hwv : w = v
+            · left; exact hwv
+            · right
+              have hwu : w ≠ u := by intro he; subst he; rw [hirr] at hw; cases hw
+              exact ⟨⟨hwv, hwu, trivial⟩, hw⟩
+          · rintro (rfl | ⟨_, hw⟩); exact had; exact hw
+        have hnot : v ∉ rest.filter (fun w => adj u w = true) := by simp [rest]
+        rw [heq, Finset.card_insert_of_notMem hnot] at hall; omega
+    have hdv : N11.card + N01.card = if adj u v = true then 2 * m - 1 else 2 * m := by
+      have hA : (rest.filter (fun w => adj v w = true)).card = N11.card + N01.card := by
+        rw [← Finset.card_union_of_disjoint]
+        · congr 1; ext w; simp only [N11, N01, Finset.mem_union, Finset.mem_filter]
+          cases adj u w <;> simp
+        · rw [Finset.disjoint_filter]; intro w _ h1 h2; rw [h1.1] at h2; cases h2.1
+      rw [← hA]
+      have hall := hreg v
+      cases had : adj u v
+      · simp only [Bool.false_eq_true, ite_false]
+        have had' : adj v u = false := by rw [hsym]; exact had
+        have heq : Finset.univ.filter (fun w => adj v w = true) =
+            rest.filter (fun w => adj v w = true) := by
+          ext w
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, rest, Finset.mem_erase]
+          constructor
+          · intro hw
+            have hwv : w ≠ v := by intro he; subst he; rw [hirr] at hw; cases hw
+            have hwu : w ≠ u := by intro he; subst he; rw [had'] at hw; cases hw
+            exact ⟨⟨hwv, hwu, trivial⟩, hw⟩
+          · exact fun h => h.2
+        rw [← heq]; exact hall
+      · simp only [ite_true]
+        have had' : adj v u = true := by rw [hsym]; exact had
+        have heq : Finset.univ.filter (fun w => adj v w = true) =
+            insert u (rest.filter (fun w => adj v w = true)) := by
+          ext w
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+            rest, Finset.mem_erase]
+          constructor
+          · intro hw
+            by_cases hwu : w = u
+            · left; exact hwu
+            · right
+              have hwv : w ≠ v := by intro he; subst he; rw [hirr] at hw; cases hw
+              exact ⟨⟨hwv, hwu, trivial⟩, hw⟩
+          · rintro (rfl | ⟨_, hw⟩); exact had'; exact hw
+        have hnot : u ∉ rest.filter (fun w => adj v w = true) := by simp [rest]
+        rw [heq, Finset.card_insert_of_notMem hnot] at hall; omega
+    have hN11 : N11.card = if adj u v = true then m - 1 else m := by
+      have heq : N11 = Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true) := by
+        ext w
+        simp only [N11, rest, Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, true_and]
+        constructor
+        · exact fun h => h.2
+        · intro ⟨h1, h2⟩
+          have hwu : w ≠ u := by intro he; subst he; rw [hirr] at h1; cases h1
+          have hwv : w ≠ v := by intro he; subst he; rw [hirr] at h2; cases h2
+          exact ⟨⟨hwv, hwu, trivial⟩, h1, h2⟩
+      rw [heq]
+      cases had : adj u v
+      · simp [hmu u v hne had]
+      · simp [hlam u v hne had]
+    cases had : adj u v
+    · simp only [had, Bool.false_eq_true, ite_false] at hdu hdv hN11 ⊢; omega
+    · simp only [had, ite_true] at hdu hdv hN11 ⊢; omega
+  refine ⟨hsym', hirr', hreg', ?_, ?_⟩
+  · intro u v hne had'
+    have had : adj u v = false := by
+      simp only [adj', hne, ite_false] at had'
+      cases h : adj u v <;> simp_all
+    simpa [had] using hcommon u v hne
+  · intro u v hne had'
+    have had : adj u v = true := by
+      simp only [adj', hne, ite_false] at had'
+      cases h : adj u v <;> simp_all
+    simpa [had] using hcommon u v hne
+
+/-- **Conference-Graph Exact Rectangle Count (`|D| = 2m + 1`)**:
+Reduced to the `|D| = 2m` case via color complementation and `srg_compl` (parameter preservation). -/
+theorem rectCount_conferenceMatrix_add_one (m : ℕ) (hm : 1 ≤ m)
+    (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool)
+    (hsym : ∀ u v, adj u v = adj v u)
+    (hirr : ∀ u, adj u u = false)
+    (hreg : ∀ u, (Finset.univ.filter (fun v => adj u v = true)).card = 2 * m)
+    (hlam : ∀ u v, u ≠ v → adj u v = true →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m - 1)
+    (hmu : ∀ u v, u ≠ v → adj u v = false →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m)
+    (D : Fin (4 * m + 1) → Bool)
+    (hD : (Finset.univ.filter (fun u => D u = true)).card = 2 * m + 1) :
+    rectCount (fun i j : Fin (4 * m + 1) => if i = j then D i else adj i j) =
+      2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 := by
+  let adj' : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool := fun u v => if u = v then false else !(adj u v)
+  let D' : Fin (4 * m + 1) → Bool := fun u => !(D u)
+  rcases srg_compl m hm adj hsym hirr hreg hlam hmu with ⟨hsym', hirr', hreg', hlam', hmu'⟩
+  have hD' : (Finset.univ.filter (fun u => D' u = true)).card = 2 * m := by
+    have hdisj : Disjoint
+        (Finset.univ.filter (fun u : Fin (4 * m + 1) => D u = true))
+        (Finset.univ.filter (fun u : Fin (4 * m + 1) => D' u = true)) := by
+      rw [Finset.disjoint_filter]
+      intro u _ h1 h2; simp [D', h1] at h2
+    have hunion :
+        Finset.univ.filter (fun u : Fin (4 * m + 1) => D u = true) ∪
+        Finset.univ.filter (fun u : Fin (4 * m + 1) => D' u = true) = Finset.univ := by
+      ext u; simp only [D', Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+      cases D u <;> simp
+    have hcard := congrArg Finset.card hunion
+    rw [Finset.card_union_of_disjoint hdisj, Finset.card_univ, Fintype.card_fin, hD] at hcard
+    omega
+  have heq : (fun i j : Fin (4 * m + 1) => !(if i = j then D i else adj i j)) =
+      (fun i j : Fin (4 * m + 1) => if i = j then D' i else adj' i j) := by
+    funext i j
+    by_cases h : i = j <;> simp [D', adj', h]
+  rw [← rectCount_not, heq]
+  exact rectCount_conferenceMatrix m hm adj' hsym' hirr' hreg' hlam' hmu' D' hD'
+
+/-- **Unified Conference-Graph Exact Rectangle Count (`|D| = 2m` or `|D| = 2m + 1`)**. -/
+theorem rectCount_conferenceMatrix_any (m : ℕ) (hm : 1 ≤ m)
+    (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool)
+    (hsym : ∀ u v, adj u v = adj v u)
+    (hirr : ∀ u, adj u u = false)
+    (hreg : ∀ u, (Finset.univ.filter (fun v => adj u v = true)).card = 2 * m)
+    (hlam : ∀ u v, u ≠ v → adj u v = true →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m - 1)
+    (hmu : ∀ u v, u ≠ v → adj u v = false →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m)
+    (D : Fin (4 * m + 1) → Bool)
+    (hD : (Finset.univ.filter (fun u => D u = true)).card = 2 * m ∨
+          (Finset.univ.filter (fun u => D u = true)).card = 2 * m + 1) :
+    rectCount (fun i j : Fin (4 * m + 1) => if i = j then D i else adj i j) =
+      2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 := by
+  rcases hD with h2m | h2m1
+  · exact rectCount_conferenceMatrix m hm adj hsym hirr hreg hlam hmu D h2m
+  · exact rectCount_conferenceMatrix_add_one m hm adj hsym hirr hreg hlam hmu D h2m1
+
+/-- **Main Conference-Graph Theorem (`|D| ∈ {2m, 2m + 1}`)**:
+Any `srg(4m + 1, 2m, m - 1, m)` with any `2m` or `2m + 1` diagonal entries set to `true`
+achieves the parity lower bound `ρ(4m + 1, 4m + 1) = 2m²(m - 1)(4m + 1) + 2m²`. -/
+theorem rho_4m_add_1_eq_of_srg_any (m : ℕ) (hm : 1 ≤ m)
+    (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool)
+    (hsym : ∀ u v, adj u v = adj v u)
+    (hirr : ∀ u, adj u u = false)
+    (hreg : ∀ u, (Finset.univ.filter (fun v => adj u v = true)).card = 2 * m)
+    (hlam : ∀ u v, u ≠ v → adj u v = true →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m - 1)
+    (hmu : ∀ u v, u ≠ v → adj u v = false →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m)
+    (D : Fin (4 * m + 1) → Bool)
+    (hD : (Finset.univ.filter (fun u => D u = true)).card = 2 * m ∨
+          (Finset.univ.filter (fun u => D u = true)).card = 2 * m + 1) :
+    rho (4 * m + 1) (4 * m + 1) = 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 :=
+  le_antisymm
+    (le_trans (rho_le _) (le_of_eq (rectCount_conferenceMatrix_any m hm adj hsym hirr hreg hlam hmu D hD)))
     (rho_4m_add_1_ge m)
 
 /-! ### Part 3: Full Infinite Paley Prime-Power Theorems via `GaloisField p k` -/

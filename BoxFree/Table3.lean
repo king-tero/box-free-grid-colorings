@@ -1,4 +1,6 @@
 import BoxFree.ParityBound
+import BoxFree.Cube16
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Exact Values and New Lower Bounds for `N(a, b)` (Alm & Miller Table 3)
@@ -622,10 +624,38 @@ def grid16x16x18Masks (x : Fin 16) (y : Fin 16) : ℕ :=
 theorem grid16x16x18_isBoxFree : IsBoxFree (coloringOfMasks (c := 18) grid16x16x18Masks) :=
   isBoxFree_of_checkMasksBoxFree grid16x16x18Masks (by decide)
 
-/-- Upgraded subgrid corollary: `N(a, b) ≥ 18` for all `a, b ≤ 16`. -/
+/-- Kernel-verified frozen-core identity: restricting `grid16x16x18Masks` to `[16]³`
+recovers `cube16Coloring` identically at every cell. -/
+theorem grid16x16x18_extends_cube16 (x y z : Fin 16) :
+    coloringOfMasks (c := 18) grid16x16x18Masks x y ⟨z.1, by omega⟩ = cube16Coloring x y z := by
+  revert x y z
+  decide
+
+/-- Upgraded subgrid corollary: for all `a, b ≤ 16`, `[a] × [b] × [18]` admits a box-free
+2-coloring (and hence `18 ≤ N(a, b)` in `ENat`). -/
 theorem exists_isBoxFree_of_le_16_18 {a b : ℕ} (ha : a ≤ 16) (hb : b ≤ 16) :
     ∃ f : Coloring3D a b 18, IsBoxFree f :=
   ⟨_, IsBoxFree.subgrid _ grid16x16x18_isBoxFree ha hb le_rfl⟩
+
+theorem NGrid_ge_18_of_le_16 {a b : ℕ} (ha : a ≤ 16) (hb : b ≤ 16) :
+    (18 : ENat) ≤ NGrid a b := by
+  rcases exists_isBoxFree_of_le_16_18 ha hb with ⟨f, hf⟩
+  exact le_NGrid_of_isBoxFree f hf
+
+/-- Exact `N(7, 7) = 42` in `ENat`. -/
+theorem NGrid_7_7_eq_42 : NGrid 7 7 = 42 :=
+  le_antisymm (NGrid_le_of_all_le (fun f hf => N_7_7_le_42 f hf))
+    (le_NGrid_of_isBoxFree fano42Coloring fano42_isBoxFree)
+
+/-- Exact `N(3, 8) = 84` in `ENat`. -/
+theorem NGrid_3_8_eq_84 : NGrid 3 8 = 84 :=
+  le_antisymm (NGrid_le_of_all_le (fun f hf => N_3_8_le_84 f hf))
+    (le_NGrid_of_isBoxFree _ grid3x8x84_isBoxFree)
+
+/-- Exact `N(4, 8) = 84` in `ENat`. -/
+theorem NGrid_4_8_eq_84 : NGrid 4 8 = 84 :=
+  le_antisymm (NGrid_le_of_all_le (fun f hf => N_4_8_le_84 f hf))
+    (le_NGrid_of_isBoxFree _ grid4x8x84_isBoxFree)
 
 /-! ### Part 4: Sound Bitwise Box Counter and Kernel-Verified `m(17) ≤ 220` -/
 
@@ -815,6 +845,14 @@ theorem grid17x17x17_boxCount_eq_220 :
       grid17_row0, grid17_row1, grid17_row2, grid17_row3, grid17_row4, grid17_row5,
       grid17_row6, grid17_row7, grid17_row8, grid17_row9, grid17_row10, grid17_row11,
       grid17_row12, grid17_row13, grid17_row14, grid17_row15, grid17_row16]
+
+/-- Kernel-verified frozen-core identity: restricting `grid17x17x17Masks` to `[16]³`
+recovers `cube16Coloring` identically at every cell. -/
+theorem grid17x17x17_extends_cube16 (x y z : Fin 16) :
+    coloringOfMasks (c := 17) grid17x17x17Masks ⟨x.1, by omega⟩ ⟨y.1, by omega⟩ ⟨z.1, by omega⟩ =
+      cube16Coloring x y z := by
+  revert x y z
+  decide
 
 /-- Kernel-verified upper bound `m(17) ≤ 220`. -/
 theorem mCube_17_le_220 : mCube 17 ≤ 220 :=

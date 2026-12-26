@@ -2,6 +2,7 @@ name: Verify Proofs and Witnesses
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -10,16 +11,16 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify algebraic formulas, pinned 2D/3D certificates, and Lean↔cert identity (with -O)
-        run: python3 -O verify_boxes.py certs
+      - name: Verify algebraic formulas, pinned 2D/3D certificates, and Lean↔cert identity (with -BO)
+        run: python3 -BO verify_boxes.py certs
 
       - name: Self-test SAT frozen-core CNF generator
-        run: python3 -O scripts/sat_shell17.py --selftest
+        run: python3 -BO scripts/sat_shell17.py --selftest
 
       - name: Install elan (Lean 4)
         run: |
@@ -32,9 +33,12 @@ jobs:
       - name: Build all Lean 4 proofs and kernel-enforced AxiomAudit (--wfail)
         run: lake build BoxFree --wfail
 
+      - name: Fresh kernel replay with leanchecker
+        run: lake env leanchecker --fresh BoxFree.AxiomAudit
+
       - name: Static Lean hygiene audit (defense in depth)
         run: |
-          if grep -rnE '\b(sorry|admit|native_decide|ofReduceBool|bv_decide|unsafe|implemented_by|axiom)\b|\+native' BoxFree.lean BoxFree/; then
+          if grep -rnE '\b(sorry|admit|native_decide|ofReduceBool|bv_decide|unsafe|implemented_by|axiom|partial|opaque)\b|\+native' BoxFree.lean BoxFree/; then
             echo "ERROR: forbidden token detected in Lean sources!"
             exit 1
           fi
