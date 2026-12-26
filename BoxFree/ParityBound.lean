@@ -18,7 +18,10 @@ We prove:
    - `m = 3`: `ρ(13, 13) ≥ 486`
    - `m = 4`: `ρ(17, 17) ≥ 1664`
    - `m = 5`: `ρ(21, 21) ≥ 4250`, hence `m(21) ≥ 1050` (improving Corollary 7.7 by 50×!)
-4. **All 18 New Table 1 Upper Bounds** (`7 ≤ a ≤ b ≤ 12`, `b ≥ 9`), including `ρ(7, 9) ≥ 42` (`N(7, 9) ≤ 36`).
+4. **All 18 Improved `[AM2026, Table 1]` Upper Bounds** (`7 ≤ a ≤ b ≤ 12`, `b ≥ 9`):
+   the two parity-sharpened bounds `ρ(7, 9) ≥ 42` (`N(7, 9) ≤ 36`) and
+   `ρ(9, 9) ≥ 80` (`N(9, 9) ≤ 32`) are new, while the 16 plain-convexity bounds
+   match Genkin (2026, v1, Table 2).
 -/
 
 namespace BoxFree
@@ -546,7 +549,7 @@ private lemma rho_ge_of_plain {a b : ℕ} (q : ℤ) (k : ℕ)
   have h := plain_convex_bound_int f q
   omega
 
-/-! ### All 18 New Table 1 Upper Bounds (`7 ≤ a ≤ b ≤ 12`, `b ≥ 9`) -/
+/-! ### All 18 Improved `[AM2026, Table 1]` Upper Bounds (`7 ≤ a ≤ b ≤ 12`, `b ≥ 9`) -/
 
 theorem rho_7_10_ge : 54 ≤ rho 7 10 := by
   rw [rho_comm]; exact rho_ge_of_plain 2 54 (by decide)
@@ -611,7 +614,8 @@ theorem N_9_9_le_32 {c : ℕ} (f : Coloring3D 9 9 c) (hf : IsBoxFree f) : c ≤ 
 theorem N_7_9_le_36 {c : ℕ} (f : Coloring3D 7 9 c) (hf : IsBoxFree f) : c ≤ 36 :=
   layer_le_of_rho_ge f hf rho_7_9_ge (by decide)
 
-/-- Remaining 16 new Table 1 upper bounds (`7 ≤ a ≤ b ≤ 12`, `b ≥ 9`). -/
+/-- Remaining 16 plain-convexity upper bounds improving `[AM2026, Table 1]`
+(`7 ≤ a ≤ b ≤ 12`, `b ≥ 9`; matching Genkin 2026, v1, Table 2). -/
 theorem N_7_10_le_35 {c : ℕ} (f : Coloring3D 7 10 c) (hf : IsBoxFree f) : c ≤ 35 :=
   layer_le_of_rho_ge f hf rho_7_10_ge (by decide)
 theorem N_7_11_le_32 {c : ℕ} (f : Coloring3D 7 11 c) (hf : IsBoxFree f) : c ≤ 32 :=

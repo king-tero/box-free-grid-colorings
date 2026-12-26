@@ -6,8 +6,8 @@ import BoxFree.Cube16
 
 Using a sound bitwise row-mask rectangle counter (`rectCountOfRows`), we
 kernel-verify explicit 2D witnesses for all 32 annealing-witness entries of
-the 34 new pairs in the `12 × 12` table of `ρ(a, b)` (`3 ≤ a ≤ b ≤ 12`, with
-`(9, 9)` and `(11, 11)` proved algebraically in `HadamardRho`), plus
+the 34 new pairs beyond `[AM2026, Table 2]` completing the `12 × 12` table of
+`ρ(a, b)` (`3 ≤ a ≤ b ≤ 12`, with `(9, 9)` and `(11, 11)` proved algebraically in `HadamardRho`), plus
 `ρ(14, 14) = 672` and all four improved empirical upper bounds for Alm & Miller
 Table 4 (`ρ(16,16) ≤ 1250`, `ρ(18,18) ≤ 2132`, `ρ(20,20) ≤ 3418`, `ρ(21,21) ≤ 4257`,
 joining exact `ρ(17,17) = 1664` and `ρ(19,19) = 2736` from `HadamardRho`).

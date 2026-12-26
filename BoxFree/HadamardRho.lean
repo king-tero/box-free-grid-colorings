@@ -22,7 +22,7 @@ parity-sharpened bound IS sharp:
    - By `ParityBound.rho_4m_add_1_ge`, for every `m ≥ 1`,
      `ρ(4m + 1, 4m + 1) ≥ 2m²(m - 1)(4m + 1) + 2m²`, strictly beating plain convexity by `+2m²`.
    - Equality holds for **every** conference graph `srg(4m + 1, 2m, m - 1, m)` with ANY
-     `2m`-element subset of diagonal entries set to `true`!
+     `2m`- or `(2m + 1)`-element subset of diagonal entries set to `true`!
    - In particular, via Paley graphs over `GaloisField p k`, equality holds for
      **every prime power `q = 4m + 1`** (`q = 5, 9, 13, 17, 25, 29, 37, ...`), giving
      exact `ρ(5, 5) = 2`, `ρ(9, 9) = 80`, `ρ(13, 13) = 486`, `ρ(17, 17) = 1664`

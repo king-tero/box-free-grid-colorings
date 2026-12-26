@@ -3,7 +3,7 @@ import Mathlib.Data.ZMod.Defs
 import Mathlib.Tactic.Abel
 
 /-!
-# Box-Free Coloring of `[16]³` via `𝔽₈ × 𝔽₂` Reciprocal Trace (Refuting `m(11) = 8`)
+# Box-Free Coloring of `[16]³` via `𝔽₈ × 𝔽₂` Reciprocal Trace
 
 We construct an explicit closed-form 2-coloring of `[16]³` using the finite field
 `𝔽₈ ≅ 𝔽₂[t]/(t³ + t + 1)` extended by a parity bit `𝔽₂`:
@@ -12,8 +12,8 @@ with the convention `0⁻¹ := 0`.
 
 We formalize the complete algebraic field-theory proof that `f` contains no
 monochromatic axis-parallel box, establishing `m(16) = 0` and hence
-`m(11) = m(12) = m(13) = m(14) = m(15) = m(16) = 0`, refuting the conjecture
-`m(11) = 8` of Alm & Miller (arXiv:2611.19635, §7.3 and Problem 1) and narrowing
+`m(11) = m(12) = m(13) = m(14) = m(15) = m(16) = 0`, substantially strengthening
+the earlier `[11]³` refutation of `m(11) = 8` by Genkin (2026, v1) and narrowing
 the largest box-free cube to `16 ≤ n* ≤ 20`.
 
 We also include the Paley `(11, 5, 2)` biplane coloring of `[11]³`.
@@ -310,7 +310,8 @@ theorem cube16_isBoxFree : IsBoxFree cube16Coloring := by
       ⟨f11.trans f21.symm, f11.trans f12.symm, f11.trans f22.symm⟩
 
 /-- Every cube `[n]³` with `n ≤ 16` admits a box-free 2-coloring (`m(n) = 0`),
-refuting the conjecture `m(11) = 8` of Alm & Miller (2026, §7.3 and Problem 1). -/
+strengthening the earlier `[11]³` refutation of `m(11) = 8` (Genkin 2026, v1) for
+Alm & Miller (2026, §7.3 and Problem 1). -/
 theorem mCube_eq_zero_of_le_16 (n : ℕ) (hn : n ≤ 16) : mCube n = 0 :=
   mCube_eq_zero_of_isBoxFree _ (IsBoxFree.subgrid cube16Coloring cube16_isBoxFree hn hn hn)
 

@@ -44,7 +44,7 @@
 
 \title{\textbf{Algebraic, Extremal, and Asymptotic Results on Box-Free 2-Colorings of Grids}}
 \author{Bernardo Quintero\thanks{Independent Research. ORCID: \href{https://orcid.org/0009-0001-4667-150X}{0009-0001-4667-150X}.}}
-\date{December 2026 (Version 2)}
+\date{December 2026 (Version 3)}
 
 \begin{document}
 \maketitle
@@ -56,8 +56,8 @@ $f((x,s_x),(y,s_y),(z,s_z)) = \operatorname{Tr}_{\mathbb{F}_8/\mathbb{F}_2}((x+y
 on $(\mathbb{F}_8\times\mathbb{F}_2)^3 \cong [16]^3$ (with the convention $0^{-1}:=0$), we prove algebraically that $m(n)=0$ for every $n \le 16$, narrowing the largest box-free cube to $16 \le n^* \le 20$ and substantially strengthening the earlier refutation of $m(11)=8$ by Genkin. We also exhibit a box-free extension of this core to $[16]\times[16]\times[18]$ (so $[a]\times[b]\times[18]$ admits a box-free $2$-coloring for all $a,b \le 16$) and a coloring of $[17]^3$ extending the same core that establishes $m(17) \le 220$.
 Second, we determine the exact limiting densities $\lim_{n\to\infty} m(n)/\binom{n}{2}^3 = 1/128$ and $\lim_{n\to\infty}\rho(n,n)/\binom{n}{2}^2 = 1/8$.
 Third, we prove a parity-sharpened lower bound $\rho(4m+1,4m+1)\ge 2m^2(m-1)(4m+1)+2m^2$ for all $m\ge 1$---yielding $m(21)\ge 1050$, $N(9,9)\le 32$, and $N(7,9)\le 36$---together with two infinite exact prime-power families for $\rho(q,q)$ ($q\equiv 3$ and $q\equiv 1\pmod 4$).
-We complete the exact $12\times 12$ table of $\rho(a,b)$ (all $34$ new pairs), improve all five entries of Alm and Miller's Table~4, and record independent Lean-verified proofs and structural obstructions for $N(a,b)$ in relation to prior results of Genkin, Lyons, and FlareZ123.
-Every theorem, infinite family, asymptotic limit, and concrete $2\mathrm{D}$/$3\mathrm{D}$ witness file ($40/40$ in $2\mathrm{D}$ and $9/9$ in $3\mathrm{D}$) is formally verified in Lean~4 with Mathlib (zero \texttt{sorry}, zero \texttt{native\_decide}, exhaustive kernel axiom audit); only three reported frozen-core SAT non-extendability observations lie outside Lean.
+We complete the exact $12\times 12$ table of $\rho(a,b)$ (all $34$ new pairs beyond Alm and Miller's Table~2), improve all five entries of Alm and Miller's Table~4, and record independent Lean-verified proofs and structural obstructions for $N(a,b)$ in relation to prior results of Genkin, Lyons, and FlareZ123.
+Every theorem, infinite family, asymptotic limit, and embedded $2\mathrm{D}$/$3\mathrm{D}$ witness proved in this paper is formally verified in Lean~4 with Mathlib (zero \texttt{sorry}, zero \texttt{native\_decide}, exhaustive kernel axiom audit), with source-level bit-for-bit correspondence to all $49$ raw certificate files ($40$ in $2\mathrm{D}$ and $9$ in $3\mathrm{D}$) checked by \texttt{verify\_boxes.py}; precisely two items lie outside the Lean formalization: (a) the three reported frozen-core SAT non-extendability observations of Remark~2.2 and (b) the $18$ previously published entries of Alm and Miller's Table~2 ($3\le a\le b\le 8$, excluding $\rho(5,5)=2$, $\rho(5,7)=8$, and $\rho(7,7)=21$, which are formally proved in Lean).
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -94,9 +94,9 @@ Our strictly new contributions, together with our independent Lean-verified cons
   \item \textbf{Section~\ref{sec:cube16} (Box-free $[16]^3$ and cube extensions):} We prove algebraically that the $\F_8\times\F_2$ reciprocal-trace coloring on $[16]^3$ is box-free, establishing $m(n)=0$ for all $n \le 16$ and narrowing the cube frontier to $16 \le n^* \le 20$ (Theorem~\ref{thm:cube16}). We also give an elementary Paley $(11,5,2)$ biplane algebraic proof for $[11]^3$ (Proposition~\ref{prop:paley11}), verify in Lean~4 a box-free extension of our $[16]^3$ core to $[16]\times[16]\times[18]$ (giving $N(a,b)\ge 18$ for all $a,b\le 16$) and a core-extending coloring of $[17]^3$ with $220$ boxes ($m(17)\le 220$), and record three external frozen-core SAT observations (Remark~\ref{rem:cube16}).
   \item \textbf{Section~\ref{sec:asymp} (Exact asymptotics of $m(n)$ and $\rho(n,n)$):} We resolve Problem~2 and the diagonal asymptotic part of Problem~4 of~\cite{AM2026} by proving $m(n)/\binom{n}{2}^3 \to 1/128$ (Theorem~\ref{thm:lim3d}) and $\rho(n,n)/\binom{n}{2}^2 \to 1/8$ (Theorem~\ref{thm:lim2d}).
   \item \textbf{Section~\ref{sec:rho} (Parity-sharpened lower bound and two infinite exact families):} We prove a general parity-sharpened bound giving $\rho(4m+1,4m+1)\ge 2m^2(m-1)(4m+1)+2m^2$ for every $m\ge 1$ (Theorem~\ref{thm:parity}), which improves plain convexity by $+2m^2$ and yields $m(21)\ge 1050$ ($50\times$~\cite[Corollary~7.7]{AM2026}), $N(9,9)\le 32$, and $N(7,9)\le 36$ (Corollary~\ref{cor:m21}). We then establish exact closed forms for $\rho(q,q)$ across all odd prime powers $q=4m-1$ (Theorem~\ref{thm:hadamard}, convexity sharp) and $q=4m+1$ (Theorem~\ref{thm:conference}, parity bound sharp, valid for any conference graph and any diagonal weight $2m$ or $2m+1$).
-  \item \textbf{Section~\ref{sec:tables} (Complete exact $12\times 12$ table of $\rho(a,b)$ and Table~4 bounds):} We determine $\rho(a,b)$ exactly for all $34$ new pairs completing $3\le a\le b\le 12$ (Table~\ref{tab:rho12}), exhaust all $18$ improvements to~\cite[Table~1]{AM2026} attainable via the layer bound~\eqref{eq:layer} (Table~\ref{tab:t1imp}, strictly improving Genkin~v1~\cite[Table~2]{Genkin2026v1} on $(7,9)$ and $(9,9)$), and improve all five entries of~\cite[Table~4]{AM2026} (Table~\ref{tab:t4}).
+  \item \textbf{Section~\ref{sec:tables} (Complete exact $12\times 12$ table of $\rho(a,b)$ and Table~4 bounds):} We define the optimized ordinary convexity benchmark, determine $\rho(a,b)$ exactly for all $34$ new pairs beyond~\cite[Table~2]{AM2026} completing $3\le a\le b\le 12$ (Table~\ref{tab:rho12}), exhaust all $18$ improvements to~\cite[Table~1]{AM2026} attainable via the layer bound~\eqref{eq:layer} (Table~\ref{tab:t1imp}, strictly improving Genkin~v1~\cite[Table~2]{Genkin2026v1} on $(7,9)$ and $(9,9)$), and improve all five entries of~\cite[Table~4]{AM2026} (Table~\ref{tab:t4}).
   \item \textbf{Section~\ref{sec:table3} (Independent Lean-verified constructions for $N(a,b)$ and $5\times 7$ obstructions):} We present our independent Lean-verified proofs of $N(7,7)=42$ (Theorem~\ref{thm:n77}, prior: Genkin~v1~\cite{Genkin2026v1}), $N(3,8)=N(4,8)=84$, and lower bounds on Table~\ref{tab:t3} alongside the stronger values of Genkin~v1--v3, Lyons, and FlareZ123, and prove structural and axis-preserving automorphism obstructions for $5\times 7$ (Theorem~\ref{thm:5x7}), explaining how Genkin~v2's construction of $[5]\times[7]\times[52]$ sidesteps them.
-  \item \textbf{Section~\ref{sec:lean} (Formal verification and correspondence):} We document the complete Lean~4.34.1 + Mathlib formalization, including an explicit correspondence table mapping every theorem and certificate file to its kernel-verified declaration.
+  \item \textbf{Section~\ref{sec:lean} (Formal verification and correspondence):} We document the Lean~4.34.1 + Mathlib formalization, including an explicit correspondence table mapping every theorem and certificate file to its kernel-verified declaration and delineating the exact scope of Lean and Python verification.
 \end{enumerate}
 
 \section{Box-Free 2-Coloring of \texorpdfstring{$[16]^3$}{[16]\textasciicircum 3} and Cube Extensions}\label{sec:cube16}
@@ -344,7 +344,18 @@ In particular, $\rho(17,17)=1664$ and $\rho(19,19)=2736$ replace the heuristic u
 
 \section{Complete \texorpdfstring{$12\times 12$}{12x12} Table of \texorpdfstring{$\rho(a,b)$}{rho(a,b)} and Improvements to \texorpdfstring{\cite[Tables~1 and~4]{AM2026}}{Alm--Miller Tables 1 and 4}}\label{sec:tables}
 
-Using simulated annealing with exact incremental counts to locate candidate matrices---verified independently in Python and inside Lean~4's kernel (\texttt{BoxFree.ExactRhoTable}), where the existence proofs are completely independent of the search heuristic---together with Theorems~\ref{thm:hadamard} and~\ref{thm:conference} for $(9,9)$ and $(11,11)$, we determined $\rho(a,b)$ exactly for all $34$ new pairs completing $3\le a\le b\le 12$ (extending the $21$ entries of~\cite[Table~2]{AM2026} to the full $12\times 12$ range of~\cite[Table~1]{AM2026}). Every entry matches either plain convexity (in the better orientation) or Theorem~\ref{thm:parity} exactly (Table~\ref{tab:rho12}).
+To make the baseline for Table~\ref{tab:rho12} explicit, fix integers $a,b \ge 2$ and count monochromatic rectangles across column pairs of an $a\times b$ $2$-coloring. Each row contributes at least $\binom{\lfloor b/2\rfloor}{2}+\binom{\lceil b/2\rceil}{2}$ agreeing column pairs, giving at least $S_{\min}(a,b) := a\bigl(\binom{\lfloor b/2\rfloor}{2}+\binom{\lceil b/2\rceil}{2}\bigr)$ total agreements distributed among the $2\binom{b}{2}$ colored column-pair slots. By discrete convexity of $k \mapsto \binom{k}{2}$, writing $S_{\min}(a,b) = 2\binom{b}{2}\,q + r$ with integers $q \ge 0$ and $0 \le r < 2\binom{b}{2}$ yields the column-oriented ordinary convexity lower bound
+\[
+  C_{\mathrm{col}}(a,b) := r\binom{q+1}{2} + \left(2\binom{b}{2}-r\right)\binom{q}{2}.
+\]
+Applying the same bound to the transposed grid yields the row-oriented bound $C_{\mathrm{row}}(a,b) := C_{\mathrm{col}}(b,a)$, and we define the \emph{optimized ordinary convexity benchmark} by
+\begin{equation}\label{eq:opt-convex}
+  C(a,b) := \max\bigl(C_{\mathrm{row}}(a,b),\, C_{\mathrm{col}}(a,b)\bigr).
+\end{equation}
+
+\begingroup\rightskip=0pt plus 3em\relax
+Using simulated annealing with exact incremental counts to locate candidate matrices---independently checked by \texttt{verify\_boxes.py} and proved inside Lean~4's kernel (\texttt{BoxFree.ExactRhoTable}), where the existence proofs are completely independent of the search heuristic---together with Theorems~\ref{thm:hadamard} and~\ref{thm:conference} for $(9,9)$ and $(11,11)$, we determined $\rho(a,b)$ exactly for all $34$ new pairs beyond~\cite[Table~2]{AM2026}, extending its $21$ entries to the full $12\times 12$ range $3\le a\le b\le 12$ of~\cite[Table~1]{AM2026} (Table~\ref{tab:rho12}). Across all $55$ entries of Table~\ref{tab:rho12}, every pair except $(5,5)$, $(7,9)$, and $(9,9)$ attains the optimized ordinary convexity benchmark $C(a,b)$ in~\eqref{eq:opt-convex}, whereas those three pairs strictly exceed $C(a,b)$ and attain Theorem~\ref{thm:parity} exactly.
+\par\endgroup
 
 \begin{table}[ht]
 \centering
@@ -365,11 +376,11 @@ $\rho(a,b)$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
 12 &   &   &   &   &    &    &    &     &     & \textbf{324} \\
 \bottomrule
 \end{tabular}
-\caption{Complete exact values of $\rho(a,b)$ for $3\le a\le b\le 12$. Bold entries are the $34$ new exact pairs beyond~\cite[Table~2]{AM2026}; daggers ($\dagger$) mark the three pairs where plain convexity is not sharp and Theorem~\ref{thm:parity} is attained exactly.}
+\caption{Complete exact values of $\rho(a,b)$ for $3\le a\le b\le 12$. Bold entries are the $34$ new exact pairs beyond~\cite[Table~2]{AM2026}; daggers ($\dagger$) mark the three pairs where the optimized ordinary convexity benchmark $C(a,b)$ in~\eqref{eq:opt-convex} is not sharp and Theorem~\ref{thm:parity} is attained exactly.}
 \label{tab:rho12}
 \end{table}
 
-Applying the layer bound~\eqref{eq:layer} to Table~\ref{tab:rho12} improves all $18$ entries of~\cite[Table~1]{AM2026} (which quotes the upper bounds of Cooper, Fenner, and Purewal~\cite{CFP2011}) for $7\le a\le b\le 12$ with $b\ge 9$ (Table~\ref{tab:t1imp}). On the remaining $16$ newly computed pairs ($3\le a\le 6$, $9\le b\le 12$), equation~\eqref{eq:layer} reproduces the entries already in~\cite[Table~1]{AM2026}. Thus Table~\ref{tab:t1imp} exhausts every improvement over~\cite[Table~1]{AM2026} attainable across $3\le a\le b\le 12$ by the layer-counting method~\eqref{eq:layer} alone. Sixteen of these $18$ bounds follow from plain convexity and already appeared in Genkin~v1~\cite[Table~2]{Genkin2026v1}; the remaining two entries, $N(7,9) \le 36$ (improving Genkin's $37$) and $N(9,9) \le 32$ (unimproved by plain convexity), rely on Theorem~\ref{thm:parity} and are new here. Table~\ref{tab:t4} records our strictly new improvements to all five entries of~\cite[Table~4]{AM2026} (plus $n=16$).
+Applying the layer bound~\eqref{eq:layer} to Table~\ref{tab:rho12} improves all $18$ entries of~\cite[Table~1]{AM2026} (which quotes the upper bounds of Cooper, Fenner, and Purewal~\cite{CFP2011}) for $7\le a\le b\le 12$ with $b\ge 9$ (Table~\ref{tab:t1imp}). On the remaining $16$ newly computed pairs beyond~\cite[Table~2]{AM2026} ($3\le a\le 6$, $9\le b\le 12$), equation~\eqref{eq:layer} reproduces the entries already in~\cite[Table~1]{AM2026}. Thus Table~\ref{tab:t1imp} exhausts every improvement over~\cite[Table~1]{AM2026} attainable across $3\le a\le b\le 12$ by the layer-counting method~\eqref{eq:layer} alone. Sixteen of these $18$ bounds follow from the optimized ordinary convexity benchmark $C(a,b)$ and already appeared in Genkin~v1~\cite[Table~2]{Genkin2026v1}; the remaining two entries, $N(7,9) \le 36$ (improving Genkin's $37$) and $N(9,9) \le 32$ (unimproved by $C(9,9)=72$), rely on Theorem~\ref{thm:parity} and are new here. Table~\ref{tab:t4} records our strictly new improvements to all five entries of~\cite[Table~4]{AM2026} (plus $n=16$).
 
 \begin{table}[ht]
 \centering
@@ -386,7 +397,7 @@ $a \setminus b$ & 7 & 8 & 9 & 10 & 11 & 12 \\
 12 &             &         &                  &                  &                  & \textbf{26} (27) \\
 \bottomrule
 \end{tabular}
-\caption{Upper bounds on $N(a,b)$ for $7\le a\le b\le 12$ via Table~\ref{tab:rho12} and~\eqref{eq:layer}. Parenthesized values are the entries of~\cite[Table~1]{AM2026} (from~\cite{CFP2011}). Bold entries are the $18$ improvements over~\cite[Table~1]{AM2026} for $b\ge 9$: the $16$ plain-convexity entries agree with Genkin~v1~\cite[Table~2]{Genkin2026v1}, while the two entries marked $\ddagger$ ($(7,9)$ and $(9,9)$) require our parity bound (Theorem~\ref{thm:parity}) and strictly improve~\cite{Genkin2026v1}. The asterisk on $42^*$ indicates exactness (Theorem~\ref{thm:n77}; prior:~\cite{Genkin2026v1}).}
+\caption{Upper bounds on $N(a,b)$ for $7\le a\le b\le 12$ via Table~\ref{tab:rho12} and~\eqref{eq:layer}. Parenthesized values are the entries of~\cite[Table~1]{AM2026} (from~\cite{CFP2011}). Bold entries are the $18$ improvements over~\cite[Table~1]{AM2026} for $b\ge 9$: the $16$ ordinary-convexity entries agree with Genkin~v1~\cite[Table~2]{Genkin2026v1}, while the two entries marked $\ddagger$ ($(7,9)$ and $(9,9)$) require our parity bound (Theorem~\ref{thm:parity}) and strictly improve~\cite{Genkin2026v1}. The asterisk on $42^*$ indicates exactness (Theorem~\ref{thm:n77}; prior:~\cite{Genkin2026v1}).}
 \label{tab:t1imp}
 \end{table}
 
@@ -497,7 +508,7 @@ Genkin~v2~\cite[Section~5]{Genkin2026v2} constructs a box-free $[5]\times[7]\tim
 
 \section{Formal Verification and Reproducibility}\label{sec:lean}
 
-Every theorem, infinite family, asymptotic limit, and concrete $2\mathrm{D}$/$3\mathrm{D}$ witness file in this repository ($40/40$ in \texttt{certs/rho2d/} and $9/9$ in \texttt{certs/grids3d/}) is formally verified in Lean~4 (v4.34.1) with Mathlib~\cite{deMoura2021} across nine modules compiled with \texttt{autoImplicit = false}, \texttt{warningAsError = true}, and \texttt{lake build BoxFree {-}-wfail}, plus full kernel replay via \texttt{lake env leanchecker {-}-fresh BoxFree.AxiomAudit} (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only). Table~\ref{tab:leanmap} lists the exact correspondence between manuscript statements and Lean declarations.
+Every theorem, infinite family, asymptotic limit, and embedded $2\mathrm{D}$/$3\mathrm{D}$ witness proved in this paper (corresponding to all $40$ files in \texttt{certs/rho2d/} and all $9$ files in \texttt{certs/grids3d/}) is formally verified in Lean~4 (v4.34.1) with Mathlib~\cite{deMoura2021} across nine modules compiled with \texttt{autoImplicit = false}, \texttt{warningAsError = true}, and \texttt{lake build BoxFree {-}-wfail}, plus full kernel replay via \texttt{lake env leanchecker {-}-fresh BoxFree.AxiomAudit} (zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only). Table~\ref{tab:leanmap} lists the exact correspondence between manuscript statements and Lean declarations.
 
 \begin{table}[ht]
 \centering
@@ -518,21 +529,22 @@ Thms.~\ref{thm:hadamard}--\ref{thm:conference} (families) & \texttt{BoxFree.Hada
 Tables~\ref{tab:rho12} and~\ref{tab:t4} (40/40 files) & \texttt{BoxFree.ExactRhoTable} & all $32$ \texttt{rho\_a\_b\_eq}, \texttt{rho\_14\_14\_eq}, $4$ \texttt{rho\_n\_n\_le}, \texttt{rho\_\{9\_9,13\_13,17\_17\}\_witness\_rectCount}, \texttt{cube16\_layer\_rectCount} \\
 Thms.~\ref{thm:n77}--\ref{thm:table3} (Table~\ref{tab:t3}) & \texttt{BoxFree.Table3} & \texttt{NGrid\_7\_7\_eq\_42}, \texttt{NGrid\_3\_8\_eq\_84}, \texttt{NGrid\_4\_8\_eq\_84}, \texttt{grid\{6x7x48,6x8x43,\allowbreak{}5x8x43,7x8x26,8x8x21\}\_isBoxFree} \\
 Thm.~\ref{thm:5x7} ($5\times 7$ structure) & \texttt{BoxFree.Grid5x7} & \texttt{rho\_5\_7\_eq}, \texttt{NGrid\_5\_7\_le\_52}, \texttt{grid5x7\_colWt\_two\_or\_three}, \texttt{grid5x7\_minimal\_color\_split}, \texttt{grid5x7\_row\_5cycle\_dvd}, \texttt{grid5x7\_col\_7cycle\_dvd} \\
-Exhaustive guards & \texttt{BoxFree.AxiomAudit} & \texttt{rfl} unfolds, \texttt{@} signature guards, and \texttt{\#guard\_msgs} on all entries \\
+Guards \& claim bundles & \texttt{BoxFree.AxiomAudit} & \texttt{rfl} unfolds, \texttt{@} signature guards (incl.\ general parity, conference-graph, and prime-power theorems), 1-to-1 claim bundles (\texttt{parity\_bound\_full}, \texttt{table3\_all\_bounds}, \texttt{grid5x7\_all\_\allowbreak{}obstructions}, etc.), and \texttt{\#guard\_msgs} on all entries \\
 \bottomrule
 \end{tabular}
-\caption{Correspondence between manuscript claims and kernel-verified Lean~4 declarations. All $40$ raw $2\mathrm{D}$ files in \texttt{certs/rho2d/} and all $9$ raw $3\mathrm{D}$ files in \texttt{certs/grids3d/} (including \texttt{cert\_7x7x42.txt} versus \texttt{fano42Coloring} and the $[16]^3$ core restrictions) are checked bit-for-bit against Lean by \texttt{verify\_boxes.py}.}
+\caption{Correspondence between manuscript claims and kernel-verified Lean~4 declarations. Source-level bit-for-bit correspondence between all $40$ raw $2\mathrm{D}$ files in \texttt{certs/rho2d/} and all $9$ raw $3\mathrm{D}$ files in \texttt{certs/grids3d/} (including \texttt{cert\_7x7x42.txt} versus \texttt{fano42Coloring} and the $[16]^3$ core restrictions) and Lean's embedded masks and closed-form formulas is checked by \texttt{verify\_boxes.py}.}
 \label{tab:leanmap}
 \end{table}
 
-Only the three reported frozen-core SAT non-extendability observations of Remark~\ref{rem:cube16} (CNF generator in \texttt{scripts/sat\_shell17.py}) and the remaining $18$ previously published entries of~\cite[Table~2]{AM2026} ($3\le a\le b\le 8$, excluding $\rho(5,5)=2$, $\rho(5,7)=8$, and $\rho(7,7)=21$, which are also formally proved in Lean) lie outside the Lean formalization.
-All Lean sources, raw $2\mathrm{D}$/$3\mathrm{D}$ certificate files, the SAT CNF generator, and the standalone zero-dependency Python verifier (\texttt{verify\_boxes.py}, checked under \texttt{python3 -BO}) are publicly archived at
+Precisely two items in this paper lie outside the Lean formalization: (a) the three reported frozen-core SAT non-extendability observations of Remark~\ref{rem:cube16} (CNF generator in \texttt{scripts/sat\_shell17.py}) and (b) the $18$ previously published entries of~\cite[Table~2]{AM2026} ($3\le a\le b\le 8$, excluding $\rho(5,5)=2$, $\rho(5,7)=8$, and $\rho(7,7)=21$, which are formally proved in Lean).
+In addition, the standalone zero-dependency Python verifier \texttt{verify\_boxes.py} (run under \texttt{python3 -BO}) independently checks finite algebraic instances (the $[16]^3$ reciprocal-trace coloring, the Paley $[11]^3$ coloring, the Fano/$F_{21}$ $[7]\times[7]\times[42]$ coloring, the Sylvester $15\times 15$ design, and Paley prime-power instances up to $q=31$), validates all $49$ pinned raw certificate files ($40$ in \texttt{certs/rho2d/} and $9$ in \texttt{certs/grids3d/}), and checks source-level bit-for-bit correspondence between those raw files and Lean's embedded masks and closed-form formulas (including both $[16]^3$ frozen-core restrictions); the universal prime-power families and asymptotic density limits are proved inside the Lean~4 kernel.
+All Lean sources, raw $2\mathrm{D}$/$3\mathrm{D}$ certificate files, the SAT CNF generator, and \texttt{verify\_boxes.py} are publicly archived at
 \begin{center}
   \url{https://github.com/king-tero/box-free-grid-colorings}.
 \end{center}
 
 \section*{AI Assistance Disclosure}
-AI (Antigravity / Gemini) assisted with mathematical exploration, algorithm implementation, proof drafting, Lean~4 formalization, and manuscript preparation. Every new theorem, infinite family, asymptotic limit, and concrete witness file is verified by the Lean~4 kernel (\texttt{lake build BoxFree {-}-wfail} and \texttt{lake env leanchecker {-}-fresh BoxFree.AxiomAudit}) and independently re-checked by \texttt{verify\_boxes.py}. The author takes full responsibility for the accuracy and integrity of the work.
+AI (Antigravity / Gemini) assisted with mathematical exploration, algorithm implementation, proof drafting, Lean~4 formalization, and manuscript preparation. Every theorem, universal prime-power family, asymptotic density limit, and embedded witness property proved in this paper (with the two exceptions delineated in Section~\ref{sec:lean}) is verified by the Lean~4 kernel (\texttt{lake build BoxFree {-}-wfail} and \texttt{lake env leanchecker {-}-fresh BoxFree.AxiomAudit}), while \texttt{verify\_boxes.py} independently checks finite algebraic instances (up to $q=31$), all $49$ raw certificate files, and source-level bit-for-bit correspondence with Lean's embedded masks and formulas. The author takes full responsibility for the accuracy and integrity of the work.
 
 \begin{thebibliography}{99}
 
@@ -584,7 +596,7 @@ Version~2, 23 November 2026, Zenodo.
 \bibitem{Genkin2026v3}
 V.~Genkin,
 \emph{Box-free colorings of three-dimensional grids: an 11-cube, a Fano construction and new values of $N(a,b)$},
-Version~3, 7 December 2026, Zenodo (all versions: \printdoi{10.5281/zenodo.24397814}).
+Version~3, 7 December 2026, Zenodo (concept record 24397814).
 \printdoi{10.5281/zenodo.24928303}.
 
 \bibitem{incrediblecrab2026}

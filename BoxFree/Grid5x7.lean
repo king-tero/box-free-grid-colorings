@@ -4,7 +4,8 @@ import Mathlib.GroupTheory.Perm.Basic
 /-!
 # Structural Classification of `5 × 7` Layers (Alm & Miller Problem 3)
 
-For the open case `50 ≤ N(5, 7) ≤ 52` (`ρ(5, 7) = 8`, 420 colored rectangle slots),
+For the `5 × 7` grid (`ρ(5, 7) = 8`, 420 colored rectangle slots; Alm & Miller established
+`50 ≤ N(5, 7) ≤ 52`, and Genkin 2026, v2 subsequently proved `N(5, 7) = 52`),
 we prove:
 1. **Column-Weight Dichotomy**: Every `5 × 7` 2-coloring with `rectCount f ≤ 9` has
    every column of weight `2` or `3`.

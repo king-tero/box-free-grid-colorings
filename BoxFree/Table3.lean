@@ -3,17 +3,23 @@ import BoxFree.Cube16
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
-# Exact Values and New Lower Bounds for `N(a, b)` (Alm & Miller Table 3)
+# Independent Lean-Verified Bounds for `N(a, b)` (Alm & Miller Table 3) and `[16]³` Extensions
 
 We establish:
-1. **Exact `N(7, 7) = 42`**: pure 5-line algebraic proof via the Fano `(7, 3, 1)`
-   incidence matrix and the sharply 2-homogeneous Frobenius group `F₂₁ = ℤ₇ ⋊ {1, 2, 4}`
-   plus color complementation (all 882 slots packed once), paired with `ρ(7, 7) ≥ 21`.
-2. **Exact `N(3, 8) = 84` and `N(4, 8) = 84`**: kernel-verified 100%-packed witnesses
-   paired with `ρ(3, 8) ≥ 2` and `ρ(4, 8) ≥ 4`.
-3. **New Lower Bounds**: `N(6, 7) ≥ 48`, `N(6, 8) ≥ 43` (hence `N(5, 8) ≥ 43`),
+1. **Exact `N(7, 7) = 42`** (independent Lean-verified proof; prior: Genkin 2026, v1):
+   pure algebraic proof via the Fano `(7, 3, 1)` incidence matrix and the sharply
+   2-homogeneous Frobenius group `F₂₁ = ℤ₇ ⋊ {1, 2, 4}` plus color complementation
+   (all 882 slots packed once), paired with `ρ(7, 7) ≥ 21`.
+2. **Exact `N(3, 8) = 84` and `N(4, 8) = 84`** (independent Lean-verified proofs;
+   prior: Genkin 2026, v1): kernel-verified 100%-packed witnesses paired with
+   `ρ(3, 8) ≥ 2` and `ρ(4, 8) ≥ 4`.
+3. **Independent Lean-Verified Lower Bounds** (superseded prior to v1 by Genkin v1–v3,
+   Lyons, and FlareZ123): `N(6, 7) ≥ 48`, `N(6, 8) ≥ 43` (hence `N(5, 8) ≥ 43`),
    `N(7, 8) ≥ 26`, and `N(8, 8) ≥ 21`, all kernel-verified via sound bitwise column-mask
    collision checking (`m &&& (m - 1) = 0`), via pure kernel reduction.
+4. **New Frozen-Core Extensions of `[16]³`**: box-free `[16] × [16] × [18]`
+   (`N(a, b) ≥ 18` for all `a, b ≤ 16`) and a 220-box coloring of `[17]³` (`m(17) ≤ 220`),
+   both with kernel-verified cell-by-cell agreement on `[16]³`.
 -/
 
 namespace BoxFree

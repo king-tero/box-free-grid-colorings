@@ -1,5 +1,5 @@
 name = "box_free_grid_colorings"
-version = "2.0.0"
+version = "3.0.0"
 keywords = ["math", "combinatorics", "ramsey-theory", "lean4"]
 defaultTargets = ["BoxFree"]
 

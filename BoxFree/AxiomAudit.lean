@@ -13,9 +13,12 @@ import BoxFree.ExactRhoTable
 Every check below is enforced by Lean 4 during `lake build BoxFree --wfail`
 (and replayed from scratch by `lake env leanchecker --fresh BoxFree.AxiomAudit`):
 1. Definitional unfolding checks (`rfl`) on every core predicate and extremal parameter.
-2. Exact `@` type-signature guards on all main theorems.
-3. `#guard_msgs in #print axioms` guards covering every advertised theorem, infinite
-   family, Table 1–4 entry, and raw certificate witness in the paper.
+2. Exact `@` type-signature guards on all main theorems (including the general parity
+   bound, conference-graph theorem, and both universal prime-power families).
+3. One-to-one claim-mapping conjunction theorems covering every clause of all 11
+   structured claims in `claim_mappings.json`.
+4. `#guard_msgs in #print axioms` guards covering every advertised theorem, infinite
+   family, Table 1–4 entry, claim-mapping bundle, and raw certificate witness in the paper.
 -/
 
 namespace BoxFree
@@ -51,6 +54,7 @@ example (a b : ℕ) :
 /-! ### 2. Exact Type-Signature Guards (`@`) -/
 
 example : ∀ (n : ℕ), n ≤ 16 → mCube n = 0 := @mCube_eq_zero_of_le_16
+example : IsBoxFree paley11Coloring := @paley11_isBoxFree
 example : ∀ (a b : ℕ), 0 < rho a b →
     NGrid a b ≤ ((2 * a.choose 2 * b.choose 2 / rho a b : ℕ) : ENat) := @NGrid_le_layer_bound
 example : ∀ (a b : ℕ), rho a b = 0 → NGrid a b = ⊤ := @NGrid_eq_top_of_rho_eq_zero
@@ -58,9 +62,52 @@ example : Filter.Tendsto (fun n : ℕ => (mCube n : ℝ) / ((n.choose 2 : ℝ) ^
     Filter.atTop (nhds (1 / 128 : ℝ)) := @tendsto_mCube_density
 example : Filter.Tendsto (fun n : ℕ => (rho n n : ℝ) / ((n.choose 2 : ℝ) ^ 2))
     Filter.atTop (nhds (1 / 8 : ℝ)) := @tendsto_rho_density
+example : ∀ {a b : ℕ}, a % 2 = 1 → ∀ (m : ℕ), 1 ≤ m → ∀ (f : Coloring2D a b),
+    2 * (m : ℤ) * ((m : ℤ) - 1) * (b.choose 2 : ℤ) +
+    (2 * (m : ℤ) - 1) * ((a * ((b / 2).choose 2 + (b - b / 2).choose 2) : ℤ) -
+                          2 * (m : ℤ) * (b.choose 2 : ℤ)) +
+    (((b / 2).choose 2 + (b - b / 2).choose 2) : ℤ) ≤ 2 * (rectCount f : ℤ) :=
+    @parity_sharpened_bound_int
 example : ∀ (m : ℕ), 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 ≤ rho (4 * m + 1) (4 * m + 1) :=
     @rho_4m_add_1_ge
 example : 1050 ≤ mCube 21 := @mCube_21_ge_1050
+example : ∀ (m : ℕ), 1 ≤ m → (4 * m - 1).choose 2 * (m - 1) ^ 2 ≤ rho (4 * m - 1) (4 * m - 1) :=
+    @rho_4m_sub_1_ge
+example : ∀ (m : ℕ), 1 ≤ m → ∀ (f : Coloring2D (4 * m - 1) (4 * m - 1)),
+    (∀ j₁ j₂ : Fin (4 * m - 1), j₁ < j₂ → kCol f true j₁ j₂ = m - 1 ∧ kCol f false j₁ j₂ = m) →
+    rho (4 * m - 1) (4 * m - 1) = (4 * m - 1).choose 2 * (m - 1) ^ 2 :=
+    @rho_4m_sub_1_eq_of_design
+example : ∀ (p k m : ℕ) [Fact (Nat.Prime p)], k ≠ 0 → 1 ≤ m → p ^ k = 4 * m - 1 →
+    rho (4 * m - 1) (4 * m - 1) = (4 * m - 1).choose 2 * (m - 1) ^ 2 :=
+    @rho_prime_pow_4m_sub_1
+example : ∀ (m : ℕ), 1 ≤ m → ∀ (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool),
+    (∀ u v, adj u v = adj v u) → (∀ u, adj u u = false) →
+    (∀ u, (Finset.univ.filter (fun v => adj u v = true)).card = 2 * m) →
+    (∀ u v, u ≠ v → adj u v = true →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m - 1) →
+    (∀ u v, u ≠ v → adj u v = false →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m) →
+    ∀ (D : Fin (4 * m + 1) → Bool),
+    ((Finset.univ.filter (fun u => D u = true)).card = 2 * m ∨
+     (Finset.univ.filter (fun u => D u = true)).card = 2 * m + 1) →
+    rectCount (fun i j : Fin (4 * m + 1) => if i = j then D i else adj i j) =
+      2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 :=
+    @rectCount_conferenceMatrix_any
+example : ∀ (m : ℕ), 1 ≤ m → ∀ (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool),
+    (∀ u v, adj u v = adj v u) → (∀ u, adj u u = false) →
+    (∀ u, (Finset.univ.filter (fun v => adj u v = true)).card = 2 * m) →
+    (∀ u v, u ≠ v → adj u v = true →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m - 1) →
+    (∀ u v, u ≠ v → adj u v = false →
+      (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m) →
+    ∀ (D : Fin (4 * m + 1) → Bool),
+    ((Finset.univ.filter (fun u => D u = true)).card = 2 * m ∨
+     (Finset.univ.filter (fun u => D u = true)).card = 2 * m + 1) →
+    rho (4 * m + 1) (4 * m + 1) = 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 :=
+    @rho_4m_add_1_eq_of_srg_any
+example : ∀ (p k m : ℕ) [Fact (Nat.Prime p)], k ≠ 0 → 1 ≤ m → p ^ k = 4 * m + 1 →
+    rho (4 * m + 1) (4 * m + 1) = 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 :=
+    @rho_prime_pow_4m_add_1
 example : NGrid 7 7 = 42 := @NGrid_7_7_eq_42
 example : NGrid 3 8 = 84 := @NGrid_3_8_eq_84
 example : NGrid 4 8 = 84 := @NGrid_4_8_eq_84
@@ -73,7 +120,151 @@ example : ∀ (x y z : Fin 16),
     coloringOfMasks (c := 17) grid17x17x17Masks ⟨x.1, by omega⟩ ⟨y.1, by omega⟩ ⟨z.1, by omega⟩ =
       cube16Coloring x y z := @grid17x17x17_extends_cube16
 
-/-! ### 3. Exhaustive Compile-Time Axiom Audits -/
+/-! ### 3. One-to-One Claim-Mapping Conjunction Theorems -/
+
+/-- Full conjunction for Theorem 2.1 (`cube16_box_free`). -/
+theorem cube16_thm_full :
+    IsBoxFree cube16Coloring ∧ (∀ n : ℕ, n ≤ 16 → mCube n = 0) ∧ 0 < mCube 21 :=
+  ⟨cube16_isBoxFree, mCube_eq_zero_of_le_16, by have := mCube_21_ge_1050; omega⟩
+
+/-- Full conjunction for Theorem 3.1 (`limit_3d`). -/
+theorem lim3d_full :
+    (∀ n : ℕ, 1 ≤ n →
+      (n : ℤ) ^ 6 ≤ 128 * (8 * (mCube n : ℤ) +
+        ((n : ℤ) ^ 6 - (n : ℤ) ^ 3 * ((n - 1 : ℕ) : ℤ) ^ 3))) ∧
+    (∀ n : ℕ, 128 * mCube n ≤ (n.choose 2) ^ 3) ∧
+    Filter.Tendsto (fun n : ℕ => (mCube n : ℝ) / ((n.choose 2 : ℝ) ^ 3))
+      Filter.atTop (nhds ((1 : ℝ) / 128)) :=
+  ⟨mCube_finite_lower_bound, mCube_upper_bound, tendsto_mCube_density⟩
+
+/-- Full conjunction for Theorem 3.2 (`limit_2d`). -/
+theorem lim2d_full :
+    (∀ n : ℕ, 1 ≤ n →
+      (n : ℤ) ^ 4 ≤ 8 * (4 * (rho n n : ℤ) +
+        ((n : ℤ) ^ 4 - (n : ℤ) ^ 2 * ((n - 1 : ℕ) : ℤ) ^ 2))) ∧
+    (∀ n : ℕ, 8 * rho n n ≤ (n.choose 2) ^ 2) ∧
+    Filter.Tendsto (fun n : ℕ => (rho n n : ℝ) / ((n.choose 2 : ℝ) ^ 2))
+      Filter.atTop (nhds ((1 : ℝ) / 8)) :=
+  ⟨rho_finite_lower_bound, fun n => by simpa [sq] using rho_upper_bound n n, tendsto_rho_density⟩
+
+/-- Full conjunction for Theorem 4.1 (`parity_bound`): general odd-`a` bound and `n = 4m + 1` case. -/
+theorem parity_bound_full :
+    (∀ (a b m : ℕ), a % 2 = 1 → 1 ≤ m →
+      2 * (m : ℤ) * ((m : ℤ) - 1) * (b.choose 2 : ℤ) +
+      (2 * (m : ℤ) - 1) * ((a * ((b / 2).choose 2 + (b - b / 2).choose 2) : ℤ) -
+                            2 * (m : ℤ) * (b.choose 2 : ℤ)) +
+      (((b / 2).choose 2 + (b - b / 2).choose 2) : ℤ) ≤ 2 * (rho a b : ℤ)) ∧
+    (∀ (m : ℕ), 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 ≤ rho (4 * m + 1) (4 * m + 1)) :=
+  ⟨fun a b m ha hm => by
+     rcases exists_coloring2D_rectCount_eq_rho a b with ⟨f, hf⟩
+     rw [← hf]; exact parity_sharpened_bound_int ha m hm f,
+   rho_4m_add_1_ge⟩
+
+/-- Full conjunction for Corollary 4.2 (`m21_and_parity_corollaries`). -/
+theorem parity_corollaries_full :
+    2 ≤ rho 5 5 ∧ 80 ≤ rho 9 9 ∧ NGrid 9 9 ≤ 32 ∧
+    486 ≤ rho 13 13 ∧ 1664 ≤ rho 17 17 ∧
+    4250 ≤ rho 21 21 ∧ 1050 ≤ mCube 21 ∧
+    42 ≤ rho 7 9 ∧ NGrid 7 9 ≤ 36 :=
+  ⟨rho_5_5_ge, rho_9_9_ge, NGrid_le_of_all_le (fun f hf => N_9_9_le_32 f hf),
+   rho_13_13_ge, rho_17_17_ge, rho_21_21_ge, mCube_21_ge_1050,
+   rho_7_9_ge, NGrid_le_of_all_le (fun f hf => N_7_9_le_36 f hf)⟩
+
+/-- Full conjunction for Theorem 4.3 (`hadamard_family`). -/
+theorem hadamard_family_full :
+    (∀ (m : ℕ), 1 ≤ m → (4 * m - 1).choose 2 * (m - 1) ^ 2 ≤ rho (4 * m - 1) (4 * m - 1)) ∧
+    (∀ (m : ℕ), 1 ≤ m → ∀ (f : Coloring2D (4 * m - 1) (4 * m - 1)),
+      (∀ j₁ j₂ : Fin (4 * m - 1), j₁ < j₂ → kCol f true j₁ j₂ = m - 1 ∧ kCol f false j₁ j₂ = m) →
+      rho (4 * m - 1) (4 * m - 1) = (4 * m - 1).choose 2 * (m - 1) ^ 2) ∧
+    (∀ (p k m : ℕ) [Fact (Nat.Prime p)], k ≠ 0 → 1 ≤ m → p ^ k = 4 * m - 1 →
+      rho (4 * m - 1) (4 * m - 1) = (4 * m - 1).choose 2 * (m - 1) ^ 2) :=
+  ⟨rho_4m_sub_1_ge, rho_4m_sub_1_eq_of_design,
+   fun p k m _ hk hm hq => rho_prime_pow_4m_sub_1 p k m hk hm hq⟩
+
+/-- Full conjunction for Theorem 4.4 (`conference_family`). -/
+theorem conference_family_full :
+    (∀ (m : ℕ), 1 ≤ m → ∀ (adj : Fin (4 * m + 1) → Fin (4 * m + 1) → Bool),
+      (∀ u v, adj u v = adj v u) → (∀ u, adj u u = false) →
+      (∀ u, (Finset.univ.filter (fun v => adj u v = true)).card = 2 * m) →
+      (∀ u v, u ≠ v → adj u v = true →
+        (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m - 1) →
+      (∀ u v, u ≠ v → adj u v = false →
+        (Finset.univ.filter (fun w => adj u w = true ∧ adj v w = true)).card = m) →
+      ∀ (D : Fin (4 * m + 1) → Bool),
+      ((Finset.univ.filter (fun u => D u = true)).card = 2 * m ∨
+       (Finset.univ.filter (fun u => D u = true)).card = 2 * m + 1) →
+      rectCount (fun i j : Fin (4 * m + 1) => if i = j then D i else adj i j) =
+        2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2 ∧
+      rho (4 * m + 1) (4 * m + 1) = 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2) ∧
+    (∀ (p k m : ℕ) [Fact (Nat.Prime p)], k ≠ 0 → 1 ≤ m → p ^ k = 4 * m + 1 →
+      rho (4 * m + 1) (4 * m + 1) = 2 * m ^ 2 * (m - 1) * (4 * m + 1) + 2 * m ^ 2) :=
+  ⟨fun m hm adj hsym hirr hreg hlam hmu D hD =>
+     ⟨rectCount_conferenceMatrix_any m hm adj hsym hirr hreg hlam hmu D hD,
+      rho_4m_add_1_eq_of_srg_any m hm adj hsym hirr hreg hlam hmu D hD⟩,
+   fun p k m _ hk hm hq => rho_prime_pow_4m_add_1 p k m hk hm hq⟩
+
+/-- Full conjunction for Theorem 6.2 (`table3_bounds`). -/
+theorem table3_all_bounds :
+    NGrid 3 8 = 84 ∧ NGrid 4 8 = 84 ∧ NGrid 7 7 = 42 ∧
+    ((48 : ENat) ≤ NGrid 6 7 ∧ NGrid 6 7 ≤ 52) ∧
+    ((43 : ENat) ≤ NGrid 6 8 ∧ NGrid 6 8 ≤ 46) ∧
+    ((43 : ENat) ≤ NGrid 5 8 ∧ NGrid 5 8 ≤ 46) ∧
+    ((26 : ENat) ≤ NGrid 7 8 ∧ NGrid 7 8 ≤ 39) ∧
+    ((21 : ENat) ≤ NGrid 8 8 ∧ NGrid 8 8 ≤ 39) ∧
+    (∀ {a b : ℕ}, a ≤ 16 → b ≤ 16 →
+      (∃ f : Coloring3D a b 18, IsBoxFree f) ∧ (18 : ENat) ≤ NGrid a b) :=
+  ⟨NGrid_3_8_eq_84, NGrid_4_8_eq_84, NGrid_7_7_eq_42,
+   ⟨le_NGrid_of_isBoxFree _ grid6x7x48_isBoxFree, NGrid_le_of_all_le (fun f hf => N_6_7_le_52 f hf)⟩,
+   ⟨le_NGrid_of_isBoxFree _ grid6x8x43_isBoxFree, NGrid_le_of_all_le (fun f hf => N_6_8_le_46 f hf)⟩,
+   ⟨let ⟨f, hf⟩ := grid5x8x43_isBoxFree; le_NGrid_of_isBoxFree f hf,
+    NGrid_le_of_all_le (fun f hf => N_5_8_le_46 f hf)⟩,
+   ⟨le_NGrid_of_isBoxFree _ grid7x8x26_isBoxFree, NGrid_le_of_all_le (fun f hf => N_7_8_le_39 f hf)⟩,
+   ⟨le_NGrid_of_isBoxFree _ grid8x8x21_isBoxFree, NGrid_le_of_all_le (fun f hf => N_8_8_le_39 f hf)⟩,
+   fun ha hb => ⟨exists_isBoxFree_of_le_16_18 ha hb, NGrid_ge_18_of_le_16 ha hb⟩⟩
+
+/-- Full conjunction for Theorem 6.3 (`grid5x7_obstructions`). -/
+theorem grid5x7_all_obstructions :
+    (∀ (f : Coloring2D 5 7), rectCount f ≤ 9 → ∀ j : Fin 7, colWt f j = 2 ∨ colWt f j = 3) ∧
+    (∀ (f : Coloring2D 5 7), rectCount f = 8 →
+      let k := (Finset.univ.filter (fun j : Fin 7 => colWt f j = 3)).card
+      2 ≤ k ∧ k ≤ 5 ∧ colorRectCount f true = 2 * k - 3 ∧
+        colorRectCount f false = 11 - 2 * k ∧ colorRectCount f true % 2 = 1) ∧
+    (∀ (f : Coloring2D 5 7), (∀ i₁ i₂ j, f i₁ j = f i₂ j) → 90 ≤ rectCount f) ∧
+    (∀ (f : Coloring2D 5 7), (∀ i j₁ j₂, f i j₁ = f i j₂) → 84 ≤ rectCount f) ∧
+    (∀ {c : ℕ}, 44 ≤ c → ∀ (f : Coloring3D 5 7 c), IsBoxFree f → ∀ z₀ : Fin c, rectCount (layer f z₀) < 84) ∧
+    (∀ {c : ℕ}, 44 ≤ c → ∀ (f : Coloring3D 5 7 c), IsBoxFree f →
+      ∀ (π : Equiv.Perm (Fin 5)), π ^ 5 = 1 → (∀ i₁ i₂, ∃ k : ℕ, (π ^ k) i₁ = i₂) →
+      ∀ (τ : Equiv.Perm (Fin c)), (∀ i j z, f (π i) j (τ z) = f i j z) → 5 ∣ c ∧ c ≠ 51 ∧ c ≠ 52) ∧
+    (∀ {c : ℕ}, 44 ≤ c → ∀ (f : Coloring3D 5 7 c), IsBoxFree f →
+      ∀ (σ : Equiv.Perm (Fin 7)), σ ^ 7 = 1 → (∀ j₁ j₂, ∃ k : ℕ, (σ ^ k) j₁ = j₂) →
+      ∀ (τ : Equiv.Perm (Fin c)), (∀ i j z, f i (σ j) (τ z) = f i j z) → 7 ∣ c ∧ c ≠ 51 ∧ c ≠ 52) :=
+  ⟨grid5x7_colWt_two_or_three, grid5x7_minimal_color_split,
+   grid5x7_const_cols_rectCount_ge, grid5x7_const_rows_rectCount_ge,
+   fun hc f hf z₀ => grid5x7_no_heavy_layer hc f hf z₀,
+   fun hc f hf π hπ5 hπt τ hinv => grid5x7_row_5cycle_dvd hc f hf π hπ5 hπt τ hinv,
+   fun hc f hf σ hσ7 hσt τ hinv => grid5x7_col_7cycle_dvd hc f hf σ hσ7 hσt τ hinv⟩
+
+/-! ### 4. Exhaustive Compile-Time Axiom Audits -/
+
+-- One-to-one claim-mapping conjunction theorems (all 11 claims covered)
+/-- info: 'BoxFree.cube16_thm_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms cube16_thm_full
+/-- info: 'BoxFree.lim3d_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms lim3d_full
+/-- info: 'BoxFree.lim2d_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms lim2d_full
+/-- info: 'BoxFree.parity_bound_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms parity_bound_full
+/-- info: 'BoxFree.parity_corollaries_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms parity_corollaries_full
+/-- info: 'BoxFree.hadamard_family_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms hadamard_family_full
+/-- info: 'BoxFree.conference_family_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms conference_family_full
+/-- info: 'BoxFree.table3_all_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms table3_all_bounds
+/-- info: 'BoxFree.grid5x7_all_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms grid5x7_all_obstructions
 
 -- Section 1: Core layer bounds and `N(a, b) ∈ ℕ ∪ {∞}`
 /-- info: 'BoxFree.layer_bound_of_isBoxFree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -155,7 +346,7 @@ example : ∀ (x y z : Fin 16),
 /-- info: 'BoxFree.rho_prime_pow_4m_add_1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms rho_prime_pow_4m_add_1
 
--- Section 5: Complete 12×12 exact `ρ(a, b)` table (all 34 new entries + diagonal values)
+-- Section 5: Complete 12×12 exact `ρ(a, b)` table (all 34 entries beyond `[AM2026, Table 2]` + diagonal values)
 /-- info: 'BoxFree.rho_3_9_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms rho_3_9_eq
 /-- info: 'BoxFree.rho_3_10_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
